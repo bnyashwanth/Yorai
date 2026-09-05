@@ -20,6 +20,7 @@ export default function OrderModal() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
+  
   if (!isOrderModalOpen) return null;
 
   const isBuy = orderType === 'BUY';
