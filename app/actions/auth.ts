@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { connectToDatabase } from "@/lib/mongodb";
-import Fund from "@/models/Fund";
+
 import User from "@/models/User";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -44,14 +44,6 @@ export async function signupAction(
       email,
       password: hashedPassword,
     });
-    await Fund.create({
-  userId: newUser._id,
-  availableMargin: 150000.5,
-  usedMargin: 0,
-  availableCash: 150000.5,
-  openingBalance: 150000.5,
-  payin: 0,
-});
 
     const token = jwt.sign(
       {
