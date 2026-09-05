@@ -1,0 +1,166 @@
+# Yorai Project Recovery
+
+## Audit Scope
+
+- **Scope:** `yorai/` repository.
+- **Audit date:** 2026-09-05.
+- **Method:** Read-only inspection of source, configuration, manifests, seed
+  scripts, Git history, and non-mutating lint/build checks.
+
+This document records the repository as found. It is the authoritative source
+for current implementation facts. It is not a product vision document.
+
+## Executive Finding
+
+Yorai is a Zerodha-inspired simulated trading terminal with a public marketing
+site and an authenticated dashboard. The repository contains a polished UI
+prototype and a partial MongoDB-backed demo, not a production trading system.
+
+The current implementation has signup/login/logout, seeded portfolio views,
+and a simulated order mutation. Trading records are global, session guards do
+not verify JWTs, browser prices are random, new Orders do not update Holdings,
+and there is no Execution or Ledger Entry layer.
+
+## Confirmed Capabilities
+
+- Marketing routes for home, About, Products, Pricing, Support, Login, and
+  Signup.
+- Dashboard routes for overview, Orders, Holdings, Positions, Funds, Apps, and
+  Profile.
+- Signup, login, and logout Server Actions using bcrypt password hashes and a
+  JWT stored in the `yorai_session` HTTP-only cookie.
+- MongoDB connection through `lib/mongodb.ts` and Mongoose models for User,
+  Fund, Order, Position, and Holding.
+- Seed scripts for users, funds, Orders, Holdings, and Positions.
+- Watchlist UI, buy/sell modal, simulated order action, and a Holdings chart.
+
+## Current Status
+
+| Area | Status | Verified finding |
+| --- | --- | --- |
+| Marketing site | Present | Public route and component structure exists. |
+| Authentication | Partial | Signup/login/logout exist; JWT verification and ownership are incomplete. |
+| Dashboard | Partial | Pages and UI exist; layouts overlap and the build is blocked. |
+| Watchlist | Simulated | Hardcoded symbols and browser-side random price drift. |
+| Orders | Partial | Server Action creates completed or rejected simulated Orders. |
+| Positions | Partial | Action mutates Positions without ownership or complete validation. |
+| Holdings | Partial | Seeded and displayed; new Orders do not update them. |
+| Funds | Partial | First global Fund is read and mutated. |
+| Market Data | Simulated | No provider, quote API, historical data, or WebSocket. |
+| Execution | Missing | No separate fill or Execution model exists. |
+| Ledger | Missing | No financial event history model exists. |
+| Tests | Missing | No test files or test script was found. |
+
+## Technology and Structure
+
+| Area | Confirmed implementation |
+| --- | --- |
+| Framework | Next.js 16.2.6 App Router |
+| UI | React 19.2.4 and TypeScript |
+| Styling | Tailwind CSS 4.2.4 and PostCSS |
+| Client state | Zustand in `store/ui-store.ts` |
+| Database | MongoDB through Mongoose 9.7.0 |
+| Authentication | bcryptjs, jsonwebtoken, and an HTTP-only cookie |
+| Charts | Chart.js and `react-chartjs-2` |
+| Quality tools | ESLint 9 and strict TypeScript |
+| External services | No confirmed broker, quote, payment, email, or Market Data integration |
+
+Important files include `app/actions/auth.ts`, `app/actions/trade.ts`, both
+route-guard files, both dashboard layouts, `WatchList.tsx`, the active order
+modal, `lib/mongodb.ts`, all files in `models/`, and the seed scripts.
+
+## Routes and UI Findings
+
+The public pages are primarily presentational. Several links use `#`, and
+Pricing references `/brokerage-calculator`, for which no route was found.
+
+The dashboard pages query global data with `find({})` or `findOne({})`.
+Profile values are hardcoded. Funds controls, Apps links, search controls,
+notifications, cancellation, and modification are visual or incomplete.
+
+`components/dashboard/BuyActionWindow.tsx` references `POST /api/orders`, but
+no matching `route.ts` handler exists. The active order flow uses the feature
+order modal and `placeOrderAction` instead.
+
+## Current Trading Flow
+
+```text
+Hardcoded watchlist symbol
+  -> Zustand order modal
+  -> Order form
+  -> placeOrderAction
+  -> first Fund document
+  -> Order create
+  -> Position mutation
+  -> path revalidation
+```
+
+Buy checks available margin against quantity times client-provided price. Sell
+adds available margin and reduces used margin, but sell quantity is not checked
+against an owned Position. Orders are marked completed immediately. Product,
+exchange, and order category semantics are not fully honored. Market Orders
+can use price `0` because no quote lookup exists.
+
+There is no broker, exchange, queue, fill, trade, or Execution record. Fund,
+Order, and Position writes are not atomic or concurrency-safe.
+
+## Current Market Data
+
+`components/dashboard/WatchList.tsx` declares hardcoded symbols and prices. A
+browser interval applies random drift every three seconds. No REST quote API,
+WebSocket, subscription manager, cache, historical OHLC, market-depth service,
+reconnection logic, or provider cleanup contract was found. Top-bar indices are
+also hardcoded.
+
+## Authentication and Security Findings
+
+- `middleware.ts` and `proxy.ts` inspect cookie presence but do not verify JWT
+  signature, expiry, or claims.
+- `app/actions/auth.ts` contains a fallback JWT secret.
+- Server Actions do not derive a current User or Account.
+- Fund, Order, Position, and Holding records have no ownership field and are
+  queried globally.
+- Action inputs are not strongly validated server-side.
+- Client-provided price influences margin and simulated execution.
+- Sells lack Position ownership and quantity validation.
+- Profile data is not tied to the authenticated User.
+
+## Build, Lint, and Configuration Baseline
+
+The production build fails because Next.js detects both `middleware.ts` and
+`proxy.ts`. The inspected lint run completed with 29 errors and 36 warnings,
+including loose `any` types, unescaped JSX entities, CommonJS `require` in
+seed scripts, unused values, and raw image warnings.
+
+`MONGODB_URI` is required by `lib/mongodb.ts`. `JWT_SECRET` is used by the
+authentication action but currently has a fallback. Next defaults to port
+3000. No project-specific deployment file, Docker file, CI workflow, or
+feature-flag system was found.
+
+Seed scripts target local MongoDB database `yorai` and use destructive
+`deleteMany({})` operations. Treat them as development-only and inspect before
+running them.
+
+## Git History
+
+The last meaningful commit observed was `cdabc89` on 2026-06-19,
+"Implemented Main Dashboard with Dummy 150K". It added dashboard pages,
+authentication and trade actions, models, connection helpers, seed scripts,
+watchlist/order files, and middleware. Earlier commits added the marketing UI.
+
+The repository therefore appears to have stopped during the transition from a
+static UI prototype to a coherent simulated trading product. That is an
+inference from the code and history, not an undocumented product decision.
+
+## Recommended Recovery Order
+
+1. Resolve the middleware/proxy build blocker and select one dashboard shell.
+2. Centralize verified session parsing and require a real JWT secret.
+3. Add User or Account ownership to every trading query and mutation.
+4. Define Order, Execution, Ledger Entry, Position, Holding, and Fund
+   semantics before extending the trade UI.
+5. Make simulated pricing and accounting server-authoritative and consistent.
+6. Add tests for authentication, authorization, Order validation, and
+   accounting before building personal intelligence.
+
+See [ROADMAP.md](ROADMAP.md) for the complete dependency-driven sequence.

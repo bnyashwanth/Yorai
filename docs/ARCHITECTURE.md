@@ -1,0 +1,232 @@
+# Yorai Architecture
+
+## Purpose
+
+This document describes the current technical architecture and the target
+architecture for Yorai. Current statements describe code verified in the
+repository. Target statements are proposed design direction and are not
+implemented unless explicitly marked otherwise.
+
+See [PROJECT_RECOVERY.md](PROJECT_RECOVERY.md) for the detailed forensic
+baseline and [DATA_MODEL.md](DATA_MODEL.md) for domain and schema detail.
+
+## Current Architecture
+
+Yorai is a monolithic Next.js App Router application. React Server Components
+render database-backed pages, Client Components provide interactive dashboard
+behavior, Server Actions perform authentication and simulated trading
+mutations, and Mongoose connects the application to MongoDB.
+
+```text
+Browser
+  |-- marketing pages
+  |-- dashboard pages
+  |-- Zustand UI state
+  |-- browser-side watchlist simulation
+  v
+Next.js App Router
+  |-- Server Components
+  |-- Client Components
+  |-- Server Actions
+  v
+Mongoose -> MongoDB
+```
+
+There is no confirmed REST API layer, broker integration, Market Data
+provider, WebSocket server, Execution service, or background job system.
+
+## Technology Stack
+
+| Area | Current implementation |
+| --- | --- |
+| Framework | Next.js 16.2.6 App Router |
+| UI | React 19.2.4 and TypeScript |
+| Styling | Tailwind CSS 4.2.4 and PostCSS |
+| Client state | Zustand in `store/ui-store.ts` |
+| Database | MongoDB through Mongoose 9.7.0 |
+| Authentication | bcryptjs, JWT signing, and an HTTP-only cookie |
+| Charts | Chart.js and `react-chartjs-2` |
+| Icons | `lucide-react` and `react-icons` |
+| Quality tools | ESLint 9 and strict TypeScript |
+
+## Repository Structure
+
+```text
+app/
+  (marketing)/              Public pages
+  (dashboard)/              Dashboard routes and layouts
+  actions/                  Authentication and trade Server Actions
+components/                 Shared marketing and dashboard UI
+features/                   Incomplete watchlist feature pieces
+models/                     User, Fund, Order, Position, Holding
+lib/mongodb.ts              Cached Mongoose connection
+store/ui-store.ts           Client modal and selection state
+public/                     Marketing assets
+seed*.js                    Development data scripts
+```
+
+## Routing
+
+The public route group contains `/`, `/about`, `/products`, `/pricing`,
+`/support`, `/login`, and `/signup`. The dashboard route group contains
+`/dashboard`, `/dashboard/orders`, `/dashboard/holdings`,
+`/dashboard/positions`, `/dashboard/funds`, `/dashboard/apps`, and
+`/dashboard/profile`.
+
+The repository currently has both `middleware.ts` and `proxy.ts`. Their
+coexistence blocks the production build and must be resolved before routing
+behavior is treated as stable. The dashboard also has a parent and nested
+layout that appear to compose overlapping terminal shells.
+
+## Rendering
+
+Dashboard pages query MongoDB during server rendering. `WatchList.tsx` and
+the active order modal are Client Components. The watchlist stores hardcoded
+symbols and prices locally and applies random drift on a three-second timer.
+Server state is not cached through React Query or an equivalent library.
+
+## Client State
+
+Zustand currently stores selected symbol, selected order type, and order modal
+state. It is not authoritative for authentication, Account data, Orders,
+Executions, Positions, Holdings, Funds, or Market Data.
+
+## Server Actions
+
+`app/actions/auth.ts` contains signup, login, and logout. It hashes passwords,
+signs JWTs, and sets the `yorai_session` cookie. Validation and session
+verification are incomplete.
+
+`app/actions/trade.ts` contains `placeOrderAction`. It reads the first Fund,
+calculates an amount from client-provided values, creates a completed or
+rejected Order, mutates a Position, and revalidates dashboard paths. It does
+not create an Execution or Ledger Entry and does not derive an authenticated
+Account.
+
+## Database Layer
+
+The current model set is `User`, `Fund`, `Order`, `Position`, and `Holding`.
+Trading records do not contain an ownership boundary. Pages use global
+queries such as `find({})` or `findOne({})`, and the action uses the first Fund.
+The current database therefore represents one shared demo state rather than
+separate user Accounts.
+
+## Authentication
+
+The current flow stores a JWT in an HTTP-only `yorai_session` cookie. The route
+guards check cookie presence but do not verify the JWT signature, expiry, or
+claims. The action code also contains a fallback JWT secret. This is Partial
+and is not a sufficient authorization boundary.
+
+## Authorization
+
+Current Server Actions do not derive the current User or Account before
+reading or mutating trading data. Account ownership is therefore Missing.
+Every future trading read and mutation must resolve the authenticated Account
+on the server and scope the database operation to it.
+
+## Trading Flow
+
+The current flow is:
+
+```text
+Watchlist symbol
+  -> Zustand modal state
+  -> Order modal form
+  -> placeOrderAction
+  -> global Fund mutation
+  -> Order create
+  -> Position mutation
+  -> path revalidation
+```
+
+Orders are marked completed immediately. There is no separate Execution,
+matching process, cancellation flow, modification flow, atomic accounting, or
+server-authoritative quote lookup. Holdings are not updated by new orders.
+
+## Market Data
+
+Current Market Data is Simulated in the browser. Symbols and initial prices are
+hardcoded, then random drift is applied locally. There is no provider, quote
+API, historical OHLC source, market-depth service, or persistence layer.
+
+## Realtime
+
+Realtime infrastructure is Missing. The browser timer is not a realtime
+Market Data implementation. A future simulator or provider must define quote
+ownership, update delivery, cleanup, reconnection, and error behavior.
+
+## Portfolio
+
+Current Holdings are seeded and read-only from the trade action. Positions and
+Funds are mutated separately from Orders, so the dashboard can become
+inconsistent. The target portfolio flow is:
+
+```text
+Order -> Execution -> Ledger Entry -> Funds -> Position/Holding -> Analytics
+```
+
+## Personal Command Center
+
+The Command Center is Planned. It should consume trustworthy Account,
+Portfolio, Journal Entry, Goal, Trading Rule, Alert, and Analytics data. It
+must not be implemented as a second source of truth for trading state.
+
+## AI
+
+The AI Assistant is Planned. It should operate above structured user-owned
+trading history and explain patterns, reviews, and rule adherence. It must not
+be authoritative for balances, Position quantities, Order status, or Execution
+state.
+
+## Target Architecture
+
+The near-term target remains a modular monolith:
+
+```text
+Next.js
+  |-- route groups and UI
+  |-- verified session boundary
+  |-- domain modules for trading and portfolio
+  |-- Server Actions or route handlers where justified
+  v
+MongoDB
+```
+
+The target domain flow is:
+
+```text
+User -> Account -> Order -> Execution -> Ledger Entry -> Portfolio
+                                                     |-> Position
+                                                     |-> Holding
+                                                     v
+                                      Journal / Goals / Rules / Alerts
+                                                     v
+                                           Command Center -> AI Assistant
+```
+
+Introduce separate services only when broker, Market Data, Realtime, or
+background-processing requirements justify them. Do not introduce
+microservices as a prerequisite for the MVP.
+
+## Architectural Principles
+
+- The server is authoritative for identity, authorization, pricing, Funds,
+  Positions, Holdings, and Execution state.
+- Every Account-owned record is scoped to the authenticated Account.
+- Order intent and Execution history remain separate concepts.
+- Financial mutations must preserve consistent state and remain auditable.
+- UI components collect input and render state; domain logic stays server-side.
+- Personal intelligence depends on trustworthy trading history.
+
+## Migration Path
+
+1. Resolve the `middleware.ts` and `proxy.ts` conflict and consolidate the
+   dashboard shell.
+2. Centralize JWT verification, require an explicit secret, and resolve the
+   authenticated User and Account.
+3. Add ownership to Fund, Order, Position, and Holding queries and mutations.
+4. Define Instrument, Execution, and Ledger Entry boundaries.
+5. Make simulated pricing and accounting server-authoritative and consistent.
+6. Complete terminal workflows, then add Journal, Analytics, Command Center,
+   and AI capabilities.

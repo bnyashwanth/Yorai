@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Yorai
 
-## Getting Started
+Yorai is a Zerodha-inspired simulated trading terminal with a public
+marketing site and an authenticated dashboard.
 
-First, run the development server:
+> **Complete Trading Terminal + Personal Trading Intelligence**
+
+> **Your personal trading command center.**
+
+The product direction connects market discovery, research, decisions,
+execution, monitoring, review, and learning in one workspace. The current
+repository is an early database-backed demo, not a production broker.
+
+## Current State
+
+The repository currently contains:
+
+- Next.js App Router pages for marketing and dashboard experiences.
+- Signup, login, and logout Server Actions using bcrypt and a JWT cookie.
+- MongoDB and Mongoose models for users, funds, orders, holdings, and
+  positions.
+- Seeded dashboard views and a simulated buy/sell flow.
+- A browser-side watchlist with hardcoded instruments and random price drift.
+
+Important limitations remain: trading records are not account-scoped, session
+guards do not verify JWTs, holdings are not updated by new orders, there is no
+execution or ledger layer, and the production build is currently blocked by
+both `middleware.ts` and `proxy.ts` being present.
+
+See [PROJECT_RECOVERY.md](docs/PROJECT_RECOVERY.md) for the verified repository
+baseline.
+
+## Technology
+
+- Next.js 16 App Router, React 19, and TypeScript.
+- Tailwind CSS, PostCSS, Zustand, Chart.js, and `react-chartjs-2`.
+- MongoDB through Mongoose.
+- bcryptjs and JSON Web Tokens for the current demo authentication flow.
+
+## Development
+
+Install dependencies and start the development server:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The default local URL is `http://localhost:3000`. Database-backed features
+require the environment configuration expected by `lib/mongodb.ts`, including
+`MONGODB_URI`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Available quality checks are:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npm run build
+```
 
-## Learn More
+The known baseline results and blockers are recorded in
+[PROJECT_RECOVERY.md](docs/PROJECT_RECOVERY.md).
 
-To learn more about Next.js, take a look at the following resources:
+## Documentation
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- [PROJECT_RECOVERY.md](docs/PROJECT_RECOVERY.md): verified repository facts.
+- [ARCHITECTURE.md](docs/ARCHITECTURE.md): current and target technical design.
+- [FEATURES.md](docs/FEATURES.md): feature status and product scope.
+- [ROADMAP.md](docs/ROADMAP.md): dependency-driven implementation sequence.
+- [DATA_MODEL.md](docs/DATA_MODEL.md): current models and proposed domain model.
+- [AGENT_INSTRUCTIONS.md](docs/AGENT_INSTRUCTIONS.md): coding-agent rules.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The detailed documents distinguish current implementation from proposed or
+planned behavior. Do not treat target architecture as implemented functionality.
 
-## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+
