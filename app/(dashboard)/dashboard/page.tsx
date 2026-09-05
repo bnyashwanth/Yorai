@@ -1,7 +1,7 @@
 import { connectToDatabase } from "@/lib/mongodb";
 import Holding from "@/models/Holding";
 import { Types } from "mongoose";
-
+import { requireAuth } from "@/lib/auth";
 type HoldingSummary = {
   _id: Types.ObjectId;
   avg: number;
@@ -12,10 +12,12 @@ type HoldingSummary = {
 export const dynamic = "force-dynamic";
 
 export default async function SummaryPage() {
+  const session = await requireAuth();
+  const userId = session.userId;
+
   await connectToDatabase();
-  
-  // Fetch actual holdings to calculate real portfolio value
-  const holdingsData = await Holding.find({}).lean<HoldingSummary[]>();
+
+  const holdingsData = await Holding.find({ userId }).lean<HoldingSummary[]>();
   
   let totalInvestment = 0;
   let totalCurrentValue = 0;

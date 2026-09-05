@@ -1,14 +1,15 @@
 import { connectToDatabase } from "@/lib/mongodb";
 import Fund from "@/models/Fund";
-
+import { requireAuth } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 
 export default async function FundsPage() {
+  const session = await requireAuth();
+  const userId = session.userId;
+
   await connectToDatabase();
 
-  // Fetch the fund document (we'll assume there is just one for this demo)
-  const fundData = await Fund.findOne({}).lean();
-
+  const fundData = await Fund.findOne({ userId }).lean();
   // Fallback to zeros if the database is empty so the page doesn't crash
   const funds = fundData || {
     availableMargin: 0,

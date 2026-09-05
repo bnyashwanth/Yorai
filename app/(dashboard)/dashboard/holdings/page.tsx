@@ -2,6 +2,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import Holding from "@/models/Holding";
 import VerticalGraph from "@/components/dashboard/VerticalGraph"; // <-- Import the chart
 import { Types } from "mongoose";
+import { requireAuth } from "@/lib/auth";
 
 type HoldingRecord = {
   _id: Types.ObjectId;
@@ -17,12 +18,12 @@ type HoldingRecord = {
 export const dynamic = "force-dynamic";
 
 export default async function HoldingsPage() {
-  // 1. Connect to MongoDB and fetch the holdings directly
+  const session = await requireAuth();
+  const userId = session.userId;
+
   await connectToDatabase();
-  
-  // .lean() converts Mongoose documents to plain JS objects for better performance
-  const holdingsData = await Holding.find({}).lean<HoldingRecord[]>();
-  
+
+  const holdingsData = await Holding.find({ userId }).lean<HoldingRecord[]>();
   // Clean up the _id property for React rendering
   const holdings = holdingsData.map((doc) => ({
     ...doc,

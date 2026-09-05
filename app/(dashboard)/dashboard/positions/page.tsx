@@ -1,7 +1,7 @@
 import { connectToDatabase } from "@/lib/mongodb";
 import Position from "@/models/Position";
 import { Types } from "mongoose";
-
+import { requireAuth } from "@/lib/auth";
 type PositionRecord = {
   _id: Types.ObjectId;
   product: string;
@@ -16,10 +16,12 @@ type PositionRecord = {
 export const dynamic = "force-dynamic";
 
 export default async function PositionsPage() {
+  const session = await requireAuth();
+  const userId = session.userId;
+
   await connectToDatabase();
-  
-  // Fetch positions from MongoDB
-  const positionsData = await Position.find({}).lean<PositionRecord[]>();
+
+  const positionsData = await Position.find({ userId }).lean<PositionRecord[]>();
   const positions = positionsData.map((doc) => ({
     ...doc,
     _id: doc._id.toString(),

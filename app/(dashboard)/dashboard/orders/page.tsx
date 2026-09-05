@@ -3,7 +3,7 @@ import Order from "@/models/Order";
 import Link from "next/link";
 import { Search, MoreHorizontal, Info } from "lucide-react";
 import { Types } from "mongoose";
-
+import { requireAuth } from "@/lib/auth";
 type OrderRecord = {
   _id: Types.ObjectId;
   name: string;
@@ -17,12 +17,15 @@ type OrderRecord = {
 };
 
 export const dynamic = "force-dynamic";
-
 export default async function OrdersPage() {
+  const session = await requireAuth();
+  const userId = session.userId;
+
   await connectToDatabase();
-  
-  const ordersData = await Order.find({}).sort({ createdAt: -1 }).lean<OrderRecord[]>();
-  
+
+  const ordersData = await Order.find({ userId })
+    .sort({ createdAt: -1 })
+    .lean<OrderRecord[]>();
   const orders = ordersData.map((doc) => ({
     ...doc,
     _id: doc._id.toString(),

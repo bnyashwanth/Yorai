@@ -13,8 +13,8 @@ export async function placeOrderAction(formData: {
   price: number;
   mode: "BUY" | "SELL";
 }) {
-  // 1. Verify that the request comes from an authenticated user
   const session = await requireAuth();
+  const userId = session.userId;
 
   const { symbol, qty, price, mode } = formData;
   const totalCost = qty * price;
@@ -22,24 +22,17 @@ export async function placeOrderAction(formData: {
   try {
     await connectToDatabase();
 
-    console.log("Authenticated trade request:", {
-      userId: session.userId,
-      email: session.email,
-    });
-
-    // 2. Fetch current wallet balance
-    // NOTE: This is still global for now.
-    // User ownership will be added in Phase 3.
-    const fund = await Fund.findOne({});
+    // 1. Fetch this user's wallet
+    const fund = await Fund.findOne({ userId });
 
     if (!fund && mode === "BUY") {
       return { error: "Wallet infrastructure not initialized." };
     }
 
-    // 3. Validate funds if buying
+    // 2. Validate funds if buying
     if (mode === "BUY" && fund && fund.availableMargin < totalCost) {
-      // Create a rejected order document for history
       await Order.create({
+        userId,
         name: symbol,
         qty,
         price,
@@ -52,7 +45,7 @@ export async function placeOrderAction(formData: {
       return { error: "Insufficient margin available." };
     }
 
-    // 4. Update Balance
+    // 3. Update this user's balance
     if (mode === "BUY") {
       if (!fund) {
         return { error: "Wallet infrastructure not initialized." };
@@ -71,8 +64,9 @@ export async function placeOrderAction(formData: {
       await fund.save();
     }
 
-    // 5. Create Successful Order Document
+    // 4. Create order owned by this user
     await Order.create({
+      userId,
       name: symbol,
       qty,
       price,
@@ -80,9 +74,9 @@ export async function placeOrderAction(formData: {
       status: "COMPLETED",
     });
 
-    // 6. Update open Positions
-    // NOTE: Position ownership will be added in Phase 3.
+    // 5. Find this user's position for this symbol
     const existingPosition = await Position.findOne({
+      userId,
       name: symbol,
     });
 
@@ -103,24 +97,27 @@ export async function placeOrderAction(formData: {
       if (existingPosition.qty <= 0) {
         await Position.deleteOne({
           _id: existingPosition._id,
+          userId,
         });
       } else {
         await existingPosition.save();
       }
     } else if (mode === "BUY") {
+      // 6. Create a new position owned by this user
       await Position.create({
+        userId,
         product: "MIS",
         name: symbol,
         qty,
         avg: price,
-        price: price,
+        price,
         net: "0.00%",
         day: "0.00%",
         isLoss: false,
       });
     }
 
-    // 7. Revalidate affected dashboard pages
+    // 7. Refresh affected dashboard pages
     revalidatePath("/dashboard");
     revalidatePath("/dashboard/orders");
     revalidatePath("/dashboard/positions");
