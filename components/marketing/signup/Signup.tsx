@@ -2,6 +2,7 @@
 
 import React, { useActionState } from "react";
 import { signupAction } from "@/app/actions/auth";
+import Image from "next/image";
 
 export default function SignupPage() {
   // Hook up the Next.js Server Action
@@ -24,9 +25,11 @@ export default function SignupPage() {
         <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-16">
           {/* Hero Image */}
           <div className="w-full md:w-3/5">
-            <img
+            <Image
               src="/media/images/signup.png"
               alt="Dashboard Preview"
+              width={800}
+              height={600}
               className="w-full object-contain"
             />
           </div>
@@ -118,9 +121,11 @@ export default function SignupPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10 text-left mb-12">
           {/* Option 1 */}
           <div className="flex gap-4 items-start">
-            <img
+            <Image
               src="/media/images/stocks.png"
               alt="Stocks Icon"
+              width={48}
+              height={48}
               className="w-12 h-12 shrink-0"
             />
             <div>
@@ -132,9 +137,11 @@ export default function SignupPage() {
           </div>
           {/* Option 2 */}
           <div className="flex gap-4 items-start">
-            <img
+            <Image
               src="/media/images/mutual-funds.png"
               alt="Mutual Funds Icon"
+              width={48}
+              height={48}
               className="w-12 h-12 shrink-0"
             />
             <div>
@@ -146,9 +153,11 @@ export default function SignupPage() {
           </div>
           {/* Option 3 */}
           <div className="flex gap-4 items-start">
-            <img
+            <Image
               src="/media/images/ipo.png"
               alt="IPO Icon"
+              width={48}
+              height={48}
               className="w-12 h-12 shrink-0"
             />
             <div>
@@ -160,9 +169,11 @@ export default function SignupPage() {
           </div>
           {/* Option 4 */}
           <div className="flex gap-4 items-start">
-            <img
+            <Image
               src="/media/images/future.png"
               alt="F&O Icon"
+              width={48}
+              height={48}
               className="w-12 h-12 shrink-0"
             />
             <div>
@@ -190,9 +201,11 @@ export default function SignupPage() {
 
           <div className="flex flex-col md:flex-row items-center justify-center gap-16">
             <div className="w-full md:w-1/2">
-              <img
+              <Image
                 src="/media/images/stocks.svg"
                 alt="Steps Video Thumbnail"
+                width={600}
+                height={400}
                 className="w-full"
               />
             </div>
@@ -226,9 +239,11 @@ export default function SignupPage() {
       <section className="py-20 px-4 max-w-5xl mx-auto">
         <div className="flex flex-col md:flex-row gap-16 items-center">
           <div className="w-full md:w-1/2 text-center md:text-left">
-            <img
+            <Image
               src="/media/images/stockss.png"
               alt="Benefits Chart"
+              width={600}
+              height={400}
               className="w-full max-w-95 mx-auto md:mx-0 mb-8"
             />
 
@@ -260,7 +275,7 @@ export default function SignupPage() {
                 No spam or gimmicks
               </h3>
               <p className="text-[14px] text-[#666] leading-relaxed">
-                Committed to transparency — no gimmicks, spam, "gamification",
+                Committed to transparency — no gimmicks, spam, &quot;gamification&quot;,
                 or intrusive push notifications.
               </p>
             </div>
@@ -287,7 +302,7 @@ export default function SignupPage() {
           {/* Card 1 */}
           <div className="relative border border-gray-200 rounded-md p-10 pt-14 min-h-55 hover:shadow-sm transition bg-white cursor-pointer">
             <div className="absolute -left-5 top-8 w-12 h-12 rounded-full bg-[#f3f7ff] border border-gray-200 flex items-center justify-center">
-              <img src="/media/images/user.png" alt="" className="w-6 h-6" />
+              <Image src="/media/images/user.png" alt="" width={24} height={24} className="w-6 h-6" />
             </div>
 
             <h3 className="text-[23px] font-medium text-[#424242] mb-6">
@@ -302,7 +317,7 @@ export default function SignupPage() {
           {/* Card 2 */}
           <div className="relative border border-gray-200 rounded-md p-10 pt-14 min-h-55 hover:shadow-sm transition bg-white cursor-pointer">
             <div className="absolute -left-5 top-8 w-12 h-12 rounded-full bg-[#f3f7ff] border border-gray-200 flex items-center justify-center">
-              <img src="/media/images/huf.png" alt="" className="w-6 h-6" />
+              <Image src="/media/images/huf.png" alt="" width={24} height={24} className="w-6 h-6" />
             </div>
 
             <h3 className="text-[23px] font-medium text-[#424242] mb-6">
@@ -317,7 +332,7 @@ export default function SignupPage() {
           {/* Card 3 */}
           <div className="relative border border-gray-200 rounded-md p-10 pt-14 min-h-55 hover:shadow-sm transition bg-white cursor-pointer">
             <div className="absolute -left-5 top-8 w-12 h-12 rounded-full bg-[#f3f7ff] border border-gray-200 flex items-center justify-center">
-              <img src="/media/images/nri.png" alt="" className="w-6 h-6" />
+              <Image src="/media/images/nri.png" alt="" width={24} height={24} className="w-6 h-6" />
             </div>
 
             <h3 className="text-[23px] font-medium text-[#424242] mb-6">
@@ -332,7 +347,7 @@ export default function SignupPage() {
           {/* Card 4 */}
           <div className="relative border border-gray-200 rounded-md p-10 pt-14 min-h-55 hover:shadow-sm transition bg-white cursor-pointer">
             <div className="absolute -left-5 top-8 w-12 h-12 rounded-full bg-[#f3f7ff] border border-gray-200 flex items-center justify-center">
-              <img src="/media/images/minor.png" alt="" className="w-6 h-6" />
+              <Image src="/media/images/minor.png" alt="" width={24} height={24} className="w-6 h-6" />
             </div>
 
             <h3 className="text-[23px] font-medium text-[#424242] mb-6">
@@ -347,7 +362,7 @@ export default function SignupPage() {
           {/* Card 5 */}
           <div className="relative border border-gray-200 rounded-md p-8 pt-10 min-h-40 hover:shadow-sm transition bg-white cursor-pointer">
             <div className="absolute -left-5 top-8 w-12 h-12 rounded-full bg-[#f3f7ff] border border-gray-200 flex items-center justify-center">
-              <img src="/media/images/company.png" alt="" className="w-6 h-6" />
+              <Image src="/media/images/company.png" alt="" width={24} height={24} className="w-6 h-6" />
             </div>
 
             <h3 className="text-[22px] font-medium text-[#424242] mb-6">

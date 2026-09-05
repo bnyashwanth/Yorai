@@ -1,11 +1,14 @@
 import React from "react";
+import Image from "next/image";
 export default function Hero(){
     return (
     <div className="max-w-6xl mx-auto px-5 py-10 text-center text-gray-600">
   
-  <img
+  <Image
     src="/media/images/homeHero.png"
     alt="Hero Image"
+    width={1200}
+    height={600}
     className="mb-10 mx-auto"
   />
 

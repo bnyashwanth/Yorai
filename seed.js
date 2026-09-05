@@ -1,6 +1,4 @@
 // seed.js
-const { MongoClient } = require("mongodb");
-
 // Adjust this URL if your local port/db name is different
 const url = "mongodb://localhost:27017";
 const dbName = "yorai"; 
@@ -49,6 +47,7 @@ const dummyHoldings = [
 ];
 
 async function main() {
+  const { MongoClient } = await import("mongodb");
   const client = new MongoClient(url);
   try {
     await client.connect();

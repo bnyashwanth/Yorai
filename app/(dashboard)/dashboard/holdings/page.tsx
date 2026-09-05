@@ -1,6 +1,17 @@
 import { connectToDatabase } from "@/lib/mongodb";
 import Holding from "@/models/Holding";
 import VerticalGraph from "@/components/dashboard/VerticalGraph"; // <-- Import the chart
+import { Types } from "mongoose";
+
+type HoldingRecord = {
+  _id: Types.ObjectId;
+  name: string;
+  qty: number;
+  avg: number;
+  price: number;
+  net: string;
+  day: string;
+};
 
 // Force dynamic rendering so it always fetches fresh data on reload
 export const dynamic = "force-dynamic";
@@ -10,10 +21,10 @@ export default async function HoldingsPage() {
   await connectToDatabase();
   
   // .lean() converts Mongoose documents to plain JS objects for better performance
-  const holdingsData = await Holding.find({}).lean();
+  const holdingsData = await Holding.find({}).lean<HoldingRecord[]>();
   
   // Clean up the _id property for React rendering
-  const holdings = holdingsData.map((doc: any) => ({
+  const holdings = holdingsData.map((doc) => ({
     ...doc,
     _id: doc._id.toString(),
   }));

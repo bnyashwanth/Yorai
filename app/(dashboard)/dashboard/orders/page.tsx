@@ -1,16 +1,29 @@
 import { connectToDatabase } from "@/lib/mongodb";
 import Order from "@/models/Order";
 import Link from "next/link";
-import { Search, SlidersHorizontal, MoreHorizontal, Info } from "lucide-react";
+import { Search, MoreHorizontal, Info } from "lucide-react";
+import { Types } from "mongoose";
+
+type OrderRecord = {
+  _id: Types.ObjectId;
+  name: string;
+  qty: number;
+  price: number;
+  mode: "BUY" | "SELL";
+  status: "COMPLETED" | "REJECTED" | "OPEN" | "CANCELLED";
+  product: "MIS" | "CNC";
+  exchange: "NSE" | "BSE";
+  createdAt: Date;
+};
 
 export const dynamic = "force-dynamic";
 
 export default async function OrdersPage() {
   await connectToDatabase();
   
-  const ordersData = await Order.find({}).sort({ createdAt: -1 }).lean();
+  const ordersData = await Order.find({}).sort({ createdAt: -1 }).lean<OrderRecord[]>();
   
-  const orders = ordersData.map((doc: any) => ({
+  const orders = ordersData.map((doc) => ({
     ...doc,
     _id: doc._id.toString(),
     time: new Date(doc.createdAt).toLocaleTimeString("en-IN", {
@@ -48,7 +61,7 @@ export default async function OrdersPage() {
 
       {orders.length === 0 ? (
         <div className="flex flex-col items-center justify-center flex-1 text-center mt-10">
-          <p className="text-[#9b9b9b] text-[14px] mb-4">You haven't placed any orders today</p>
+          <p className="text-[#9b9b9b] text-[14px] mb-4">You haven&apos;t placed any orders today</p>
           <Link href="/dashboard" className="px-5 py-2 bg-[#387ed1] text-white font-medium rounded text-[13px] hover:bg-[#2b64a8] transition-colors">
             Get started
           </Link>

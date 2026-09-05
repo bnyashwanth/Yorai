@@ -1,5 +1,13 @@
 import { connectToDatabase } from "@/lib/mongodb";
 import Holding from "@/models/Holding";
+import { Types } from "mongoose";
+
+type HoldingSummary = {
+  _id: Types.ObjectId;
+  avg: number;
+  qty: number;
+  price: number;
+};
 
 export const dynamic = "force-dynamic";
 
@@ -7,12 +15,12 @@ export default async function SummaryPage() {
   await connectToDatabase();
   
   // Fetch actual holdings to calculate real portfolio value
-  const holdingsData = await Holding.find({}).lean();
+  const holdingsData = await Holding.find({}).lean<HoldingSummary[]>();
   
   let totalInvestment = 0;
   let totalCurrentValue = 0;
 
-  holdingsData.forEach((stock: any) => {
+  holdingsData.forEach((stock) => {
     totalInvestment += stock.avg * stock.qty;
     totalCurrentValue += stock.price * stock.qty;
   });

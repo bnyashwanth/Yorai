@@ -9,6 +9,7 @@ import {
   Title,
   Tooltip,
   Legend,
+  type ChartData,
 } from "chart.js";
 import { Bar } from "react-chartjs-2";
 
@@ -28,7 +29,7 @@ export const options = {
   },
 };
 
-export default function VerticalGraph({ data }: { data: any }) {
+export default function VerticalGraph({ data }: { data: ChartData<"bar"> }) {
   return (
     <div className="mt-8 h-80 w-full border border-[#eee] rounded-md p-4">
       <Bar options={options} data={data} />

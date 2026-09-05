@@ -1,6 +1,7 @@
 import Menu from "@/components/dashboard/Menu";
 import WatchList from "@/components/dashboard/WatchList";
 import OrderModal from "@/features/dashboard/watchlist/OrderModal";
+import Image from "next/image";
 
 export default function DashboardLayout({
   children,
@@ -42,7 +43,7 @@ export default function DashboardLayout({
           {/* Logo */}
           <div className="flex items-center">
             {/* The Kite Logo arrow - you can replace src with your actual kite logo SVG */}
-            <img src="/media/images/logo.svg" alt="Zerodha" className="h-4 object-contain" />
+            <Image src="/media/images/logo.svg" alt="Zerodha" width={160} height={24} className="h-4 object-contain" />
           </div>
 
           {/* Navigation Menu (Dashboard, Orders, etc.) */}

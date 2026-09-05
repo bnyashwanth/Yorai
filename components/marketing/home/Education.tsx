@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 
 export default function Education() {
   return (
@@ -7,9 +8,11 @@ export default function Education() {
         
         {/* Left Image */}
         <div className="flex justify-center">
-          <img
+          <Image
             src="/media/images/education.svg"
             alt="Education"
+            width={560}
+            height={400}
             className="w-[70%]"
           />
         </div>

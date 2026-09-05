@@ -1,5 +1,17 @@
 import { connectToDatabase } from "@/lib/mongodb";
 import Position from "@/models/Position";
+import { Types } from "mongoose";
+
+type PositionRecord = {
+  _id: Types.ObjectId;
+  product: string;
+  name: string;
+  qty: number;
+  avg: number;
+  price: number;
+  day: string;
+  isLoss: boolean;
+};
 
 export const dynamic = "force-dynamic";
 
@@ -7,8 +19,8 @@ export default async function PositionsPage() {
   await connectToDatabase();
   
   // Fetch positions from MongoDB
-  const positionsData = await Position.find({}).lean();
-  const positions = positionsData.map((doc: any) => ({
+  const positionsData = await Position.find({}).lean<PositionRecord[]>();
+  const positions = positionsData.map((doc) => ({
     ...doc,
     _id: doc._id.toString(),
   }));

@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 
 export default function Awards() {
   return (
@@ -7,9 +8,11 @@ export default function Awards() {
         
         {/* Left Image */}
         <div className="flex justify-center">
-          <img
+          <Image
             src="/media/images/largestBroker.svg"
             alt="Largest Broker"
+            width={576}
+            height={384}
             className="w-full max-w-md"
           />
         </div>
@@ -41,9 +44,11 @@ export default function Awards() {
           </div>
 
           {/* Press Logos */}
-          <img
+          <Image
             src="/media/images/pressLogos.png"
             alt="Press Logos"
+            width={720}
+            height={100}
             className="w-[90%]"
           />
         </div>

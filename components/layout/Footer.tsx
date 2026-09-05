@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 import {
   FaXTwitter,
   FaFacebook,
@@ -17,9 +18,11 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12">
           {/* Left Section - Takes up 4 out of 12 columns */}
           <div className="md:col-span-4 pr-8">
-            <img
+            <Image
               src="/media/images/logo.svg"
               alt="Logo"
+              width={160}
+              height={30}
               className="w-40 mb-5"
             />
 
@@ -49,15 +52,19 @@ export default function Footer() {
 
             {/* Store Buttons - They now have enough room to breathe */}
             <div className="flex gap-4">
-              <img
+              <Image
                 src="/media/images/googlePlayBadge.svg"
                 alt="Google Play"
+                width={128}
+                height={40}
                 className="w-32 cursor-pointer"
               />
 
-              <img
+              <Image
                 src="/media/images/appstoreBadge.svg"
                 alt="App Store"
+                width={128}
+                height={40}
                 className="w-32 cursor-pointer"
               />
             </div>
@@ -237,14 +244,14 @@ export default function Footer() {
           </p>
 
           <p>
-            India's largest broker based on networth as per NSE.{" "}
+            India&apos;s largest broker based on networth as per NSE.{" "}
             <a href="#" className="text-[#387ed1] hover:underline cursor-pointer">
               NSE broker factsheet
             </a>
           </p>
 
           <p>
-            "Prevent unauthorised transactions in your account. Update your mobile numbers/email IDs with your stock brokers. Receive information of your transactions directly from Exchange on your mobile/email at the end of the day. Issued in the interest of investors. KYC is one time exercise while dealing in securities markets - once KYC is done through a SEBI registered intermediary (broker, DP, Mutual Fund etc.), you need not undergo the same process again when you approach another intermediary." Dear Investor, if you are subscribing to an IPO, there is no need to issue a cheque. Please write the Bank account number and sign the IPO application form to authorize your bank to make payment in case of allotment. In case of non allotment the funds will remain in your bank account. As a business we don't give stock tips, and have not authorized anyone to trade on behalf of others. If you find anyone claiming to be part of Zerodha and offering such services, please{" "}
+            &quot;Prevent unauthorised transactions in your account. Update your mobile numbers/email IDs with your stock brokers. Receive information of your transactions directly from Exchange on your mobile/email at the end of the day. Issued in the interest of investors. KYC is one time exercise while dealing in securities markets - once KYC is done through a SEBI registered intermediary (broker, DP, Mutual Fund etc.), you need not undergo the same process again when you approach another intermediary.&quot; Dear Investor, if you are subscribing to an IPO, there is no need to issue a cheque. Please write the Bank account number and sign the IPO application form to authorize your bank to make payment in case of allotment. In case of non allotment the funds will remain in your bank account. As a business we don&apos;t give stock tips, and have not authorized anyone to trade on behalf of others. If you find anyone claiming to be part of Zerodha and offering such services, please{" "}
             <a href="#" className="text-[#387ed1] hover:underline cursor-pointer">create a ticket here</a>.
           </p>
           <p>
@@ -279,7 +286,7 @@ export default function Footer() {
             Disclosure
           </a>
           <a href="#" className="hover:text-[#387ed1] transition">
-            For investor's attention
+            For investor&apos;s attention
           </a>
           <a href="#" className="hover:text-[#387ed1] transition">
             Investor charter

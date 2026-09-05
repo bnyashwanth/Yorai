@@ -7,10 +7,12 @@ import User from "@/models/User";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
+type AuthActionState = { error?: string } | null;
+
 // Set a strong secret in your .env.local: JWT_SECRET=your_super_secret_key
 const JWT_SECRET = process.env.JWT_SECRET || "fallback_secret_for_dev_only";
 
-export async function signupAction(state: any, formData: FormData) {
+export async function signupAction(_state: AuthActionState, formData: FormData) {
   const name = formData.get("name") as string;
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;
@@ -61,7 +63,7 @@ export async function signupAction(state: any, formData: FormData) {
   redirect("/dashboard");
 }
 
-export async function loginAction(state: any, formData: FormData) {
+export async function loginAction(_state: AuthActionState, formData: FormData) {
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;
 

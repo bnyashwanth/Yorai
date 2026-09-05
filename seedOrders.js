@@ -1,5 +1,3 @@
-const { MongoClient } = require("mongodb");
-
 const url = "mongodb://localhost:27017";
 const dbName = "yorai"; 
 
@@ -33,6 +31,7 @@ const realisticOrders = [
 ];
 
 async function main() {
+  const { MongoClient } = await import("mongodb");
   const client = new MongoClient(url);
   try {
     await client.connect();

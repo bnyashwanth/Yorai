@@ -1,5 +1,6 @@
 import React from "react";
 import { ArrowRight } from "lucide-react";
+import Image from "next/image";
 
 function Pricing() {
   return (
@@ -32,9 +33,11 @@ function Pricing() {
           
           {/* Box 1 */}
           <div className="flex items-center">
-            <img
+            <Image
               src="/media/images/pricing0.svg"
               alt="0"
+              width={128}
+              height={128}
               className="w-24 lg:w-32" 
             />
             <p className="text-[11px] lg:text-xs text-gray-500 leading-tight -ml-1.25">
@@ -44,9 +47,11 @@ function Pricing() {
 
           {/* Box 2 */}
           <div className="flex items-center">
-            <img
+            <Image
               src="/media/images/pricing0.svg"
               alt="0"
+              width={128}
+              height={128}
               className="w-24 lg:w-32"
             />
             <p className="text-[11px] lg:text-xs text-gray-500 leading-tight -ml-1.25">
@@ -56,9 +61,11 @@ function Pricing() {
 
           {/* Box 3 */}
           <div className="flex items-center">
-            <img
+            <Image
               src="/media/images/intradayTrades.svg"
               alt="20"
+              width={128}
+              height={128}
               className="w-24 lg:w-32"
             />
             <p className="text-[11px] lg:text-xs text-gray-500 leading-tight -ml-1.25">

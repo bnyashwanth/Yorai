@@ -1,5 +1,6 @@
 import React from "react";
 import { ArrowRight } from "lucide-react";
+import Image from "next/image";
 
 function Stats() {
   return (
@@ -20,7 +21,7 @@ function Stats() {
                 Customer-first always
               </h2>
               <p className="text-[16px] text-gray-600 leading-[1.7] font-light">
-               That's why 1.6+ crore customers trust Zerodha with ~ ₹6 lakh crores of equity investments, making us India’s largest broker; contributing to 15% of daily retail exchange volumes in India.
+               That&apos;s why 1.6+ crore customers trust Zerodha with ~ ₹6 lakh crores of equity investments, making us India&apos;s largest broker; contributing to 15% of daily retail exchange volumes in India.
               </p>
             </div>
 
@@ -30,7 +31,7 @@ function Stats() {
                 No spam or gimmicks
               </h2>
               <p className="text-[16px] text-gray-600 leading-[1.7] font-light">
-              No gimmicks, spam, "gamification", or annoying push notifications. High quality apps that you use at your pace, the way you like. Our philosophies.
+              No gimmicks, spam, &quot;gamification&quot;, or annoying push notifications. High quality apps that you use at your pace, the way you like. Our philosophies.
               </p>
             </div>
 
@@ -50,7 +51,7 @@ function Stats() {
                 Do better with money
               </h2>
               <p className="text-[16px] text-gray-600 leading-[1.7] font-light">
-                With initiatives like Nudge and Kill Switch, we don't just facilitate transactions, but actively help you do better with your money.
+                With initiatives like Nudge and Kill Switch, we don&apos;t just facilitate transactions, but actively help you do better with your money.
               </p>
             </div>
           </div>
@@ -60,9 +61,11 @@ function Stats() {
         <div className="flex flex-col items-center w-full">
           {/* Increased width from full to 110% to let it slightly dominate the space */}
           <div className="relative w-full flex justify-center">
-            <img
+            <Image
               src="/media/images/ecosystem.png"
               alt="Ecosystem"
+              width={900}
+              height={600}
               className="w-full lg:w-full max-w-none h-auto mb-10 transition-transform duration-700 hover:scale-[1.02]"
             />
           </div>
@@ -89,7 +92,7 @@ function Stats() {
       
       {/* Press Logos footer */}
       <div className="mt-20 flex justify-center opacity-50 grayscale hover:grayscale-0 transition-all duration-500">
-        <img src="/media/images/pressLogos.png" alt="Press Logos" className="w-full max-w-175" />
+        <Image src="/media/images/pressLogos.png" alt="Press Logos" width={720} height={100} className="w-full max-w-175" />
       </div>
     </div>
   );

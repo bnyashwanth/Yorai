@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Image from "next/image";
 
 export default function Navbar() {
   // Hardcoded to true to match the screenshot's open state by default
@@ -19,7 +20,7 @@ export default function Navbar() {
       <div className="max-w-[1200px] mx-auto flex items-center justify-between px-6 py-[18px]">
         {/* Logo */}
         <Link href="/">
-          <img src="/media/images/logo.svg" alt="Zerodha Logo" className="w-[130px]" />
+          <Image src="/media/images/logo.svg" alt="Zerodha Logo" width={130} height={30} className="w-[130px]" />
         </Link>
 
         {/* Desktop Links */}
@@ -82,9 +83,11 @@ export default function Navbar() {
           {/* Top Section */}
           <div className="grid grid-cols-4 gap-4 px-10 py-8 border-b border-[#eee]">
             <div className="text-center group cursor-pointer">
-              <img
+              <Image
                 src="/media/images/kitee.png"
                 alt="Kite"
+                width={32}
+                height={32}
                 className="h-8 mx-auto mb-3"
               />
               {/* Faded heading exactly like screenshot 1 */}
@@ -93,9 +96,11 @@ export default function Navbar() {
             </div>
 
             <div className="text-center group cursor-pointer">
-              <img
+              <Image
                 src="/media/images/c.png"
                 alt="Console"
+                width={32}
+                height={32}
                 className="h-8 mx-auto mb-3"
               />
               <h3 className="text-[17px] font-medium text-[#e0e0e0]">Console</h3>
@@ -103,9 +108,11 @@ export default function Navbar() {
             </div>
 
             <div className="text-center group cursor-pointer">
-              <img
+              <Image
                 src="/media/images/kconnect.png"
                 alt="Kite Connect"
+                width={32}
+                height={32}
                 className="h-8 mx-auto mb-3"
               />
               <h3 className="text-[17px] font-medium text-[#e0e0e0]">Kite Connect</h3>
@@ -113,9 +120,11 @@ export default function Navbar() {
             </div>
 
             <div className="text-center group cursor-pointer">
-              <img
+              <Image
                 src="/media/images/coinn.png"
                 alt="Coin"
+                width={32}
+                height={32}
                 className="h-8 mx-auto mb-3"
               />
               <h3 className="text-[17px] font-medium text-[#e0e0e0]">Coin</h3>
@@ -153,9 +162,11 @@ export default function Navbar() {
               <div className="flex gap-10 items-end">
                 {/* Varsity with Icon */}
                 <div className="text-center cursor-pointer group">
-                  <img
+                  <Image
                     src="/media/images/v.png"
                     alt="Varsity"
+                    width={36}
+                    height={36}
                     className="h-9 mx-auto mb-[10px]"
                   />
                   <p className="text-[15px] text-[#424242] group-hover:text-[#387ed1]">
@@ -165,9 +176,11 @@ export default function Navbar() {
 
                 {/* Trading Q&A strictly without icon, bottom-aligned to match Varsity text */}
                 <div className="text-center cursor-pointer group">
-                   <img
+                   <Image
                     src="/media/images/qa.png"
                     alt="Varsity"
+                    width={36}
+                    height={36}
                     className="h-9 mx-auto mb-[10px]"
                   />
                   <p className="text-[15px] text-[#424242] group-hover:text-[#387ed1]">

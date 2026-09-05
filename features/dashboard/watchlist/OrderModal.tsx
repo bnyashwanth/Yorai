@@ -5,6 +5,8 @@ import { useState } from "react";
 import { placeOrderAction } from "@/app/actions/trade";
 import { RefreshCw } from "lucide-react";
 
+type OrderCategory = "MARKET" | "LIMIT" | "SL" | "SL-M";
+
 export default function OrderModal() {
   const { isOrderModalOpen, selectedSymbol, orderType, closeOrderModal } = useUiStore();
   
@@ -12,7 +14,7 @@ export default function OrderModal() {
   const [qty, setQty] = useState<number>(1);
   const [price, setPrice] = useState<number>(0.0);
   const [productType, setProductType] = useState<"MIS" | "CNC">("MIS");
-  const [orderCategory, setOrderCategory] = useState<"MARKET" | "LIMIT">("LIMIT");
+  const [orderCategory, setOrderCategory] = useState<OrderCategory>("LIMIT");
   
   // Submission State
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -22,7 +24,6 @@ export default function OrderModal() {
 
   const isBuy = orderType === 'BUY';
   const themeColor = isBuy ? "bg-[#4184f3]" : "bg-[#df514c]";
-  const textColor = isBuy ? "text-[#4184f3]" : "text-[#df514c]";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -166,7 +167,7 @@ export default function OrderModal() {
                     type="radio" 
                     name="orderType"
                     checked={orderCategory === type}
-                    onChange={() => setOrderCategory(type as any)}
+                    onChange={() => setOrderCategory(type as OrderCategory)}
                     className={`w-4 h-4 cursor-pointer ${isBuy ? 'accent-[#4184f3]' : 'accent-[#df514c]'}`} 
                   />
                   <span className={`text-[12px] uppercase ${orderCategory === type ? "text-[#424242]" : "text-[#9b9b9b]"} group-hover:text-[#424242] transition-colors`}>
