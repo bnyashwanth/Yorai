@@ -40,10 +40,13 @@ Security
   -> AI
 ```
 
-The current first mission is to resolve the route-guard conflict, consolidate
-dashboard layouts, make build and lint pass, verify sessions, remove the JWT
-fallback secret, establish Account ownership, scope trading data, and add
-tests.
+Phase 1 Stabilize, Phase 2 Secure, and Phase 3 Establish Ownership completed
+on 2026-11-30. Phase 4 Part 1 completed on 2026-12-01: target trading models,
+a deterministic server Market Data provider, and authenticated read-only API
+routes are present. The next mission is Phase 4 Part 2: implement the
+server-authoritative Execution and accounting flow. Dashboard Watchlist wiring
+remains Phase 5, and legacy portfolio records still need Account and
+Instrument backfills.
 
 ## Authentication and Authorization
 

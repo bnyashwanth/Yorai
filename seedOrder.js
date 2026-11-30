@@ -1,6 +1,3 @@
-const url = "mongodb://localhost:27017";
-const dbName = "yorai"; 
-
 const dummyOrders = [
   { name: "RELIANCE", qty: 50, price: 2950.20, mode: "BUY", status: "COMPLETED", product: "CNC", exchange: "NSE", createdAt: new Date(Date.now() - 1000 * 60 * 5) },
   { name: "TCS", qty: 10, price: 3845.00, mode: "SELL", status: "COMPLETED", product: "CNC", exchange: "NSE", createdAt: new Date(Date.now() - 1000 * 60 * 25) },
@@ -15,20 +12,33 @@ const dummyOrders = [
 ];
 
 async function main() {
-  const { MongoClient } = await import("mongodb");
-  const client = new MongoClient(url);
+  const seed = await import("./scripts/seedHelpers.mjs");
+
   try {
-    await client.connect();
-    const db = client.db(dbName);
+    const db = await seed.connectSeedDatabase();
+    const { user, account } = await seed.ensureDevelopmentAccount(db);
     const collection = db.collection("orders");
-    
-    await collection.deleteMany({});
-    await collection.insertMany(dummyOrders);
-    console.log("Successfully seeded 10 diverse orders!");
-  } catch (err) {
-    console.error(err);
+
+    await seed.prepareSeedCollection(
+      collection,
+      account._id,
+      process.argv.includes("--reset"),
+      "orders"
+    );
+
+    await collection.insertMany(
+      dummyOrders.map((order) => ({
+        ...order,
+        userId: user._id,
+        accountId: account._id,
+      }))
+    );
+    console.log("Seeded sample orders for the development account.");
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : "Order seed failed.");
+    process.exitCode = 1;
   } finally {
-    await client.close();
+    await seed.disconnectSeedDatabase();
   }
 }
 

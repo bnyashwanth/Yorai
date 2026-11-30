@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function DashboardPage() {
   return (
-    <div className="max-w-[1000px] w-full pt-0 pl-10 pr-10">
+    <div className="max-w-250 w-full pt-0 pl-10 pr-10">
       
       {/* Sub Navigation */}
       <div className="flex gap-8 border-b border-[#eee] mb-8">
@@ -45,7 +45,7 @@ export default function DashboardPage() {
                 <span className="text-[#444]">0</span>
               </div>
               <Link href="#" className="text-[#387ed1] hover:text-[#2d66a9] flex items-center gap-1.5 mt-2 transition-colors">
-                <div className="w-[5px] h-[5px] rounded-full border border-[#387ed1]"></div>
+                <div className="w-1.25 h-1.25 rounded-full border border-[#387ed1]"></div>
                 View statement
               </Link>
             </div>
@@ -75,7 +75,7 @@ export default function DashboardPage() {
                 <span className="text-[#444]">0</span>
               </div>
               <Link href="#" className="text-[#387ed1] hover:text-[#2d66a9] flex items-center gap-1.5 mt-2 transition-colors">
-                <div className="w-[5px] h-[5px] rounded-full border border-[#387ed1]"></div>
+                <div className="w-1.25 h-1.25 rounded-full border border-[#387ed1]"></div>
                 View statement
               </Link>
             </div>
@@ -92,7 +92,7 @@ export default function DashboardPage() {
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
           </svg>
           <p className="text-[#9b9b9b] text-[15px] max-w-md leading-relaxed mb-8">
-            You don't have any stocks in your DEMAT yet. Get started with absolutely free equity investments.
+            You don&apos;t have any stocks in your DEMAT yet. Get started with absolutely free equity investments.
           </p>
           <button className="bg-[#387ed1] hover:bg-[#2d66a9] text-white px-8 py-2.5 rounded font-medium text-[15px] transition-colors">
             Start investing
@@ -100,7 +100,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Referral Card */}
-        <div className="w-[280px] bg-[#fafafa] border border-[#f0f0f0] rounded overflow-hidden p-6 relative ml-12">
+        <div className="w-70 bg-[#fafafa] border border-[#f0f0f0] rounded overflow-hidden p-6 relative ml-12">
           {/* Faint dotted border styling matching the screenshot card */}
           <div className="absolute inset-0 border-[1.5px] border-dashed border-[#e8e8e8] m-1 rounded-sm pointer-events-none"></div>
           

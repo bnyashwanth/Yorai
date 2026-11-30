@@ -164,3 +164,84 @@ inference from the code and history, not an undocumented product decision.
    accounting before building personal intelligence.
 
 See [ROADMAP.md](ROADMAP.md) for the complete dependency-driven sequence.
+
+## Phase 1 Stabilization Update (2026-11-30)
+
+The audit above remains the repository's as-found snapshot. Phase 1 has since
+been completed:
+
+- Next.js 16 uses `proxy.ts` with lightweight cookie-presence redirects and a
+  matcher that skips framework assets, `favicon.ico`, and dotted static paths.
+- Dashboard routes now share one terminal shell; the nested dashboard layout
+  was removed.
+- The unused `BuyActionWindow.tsx` component was removed after confirming it
+  had no call sites. The active order modal continues to use
+  `placeOrderAction`.
+- Lint and production build pass. Full JWT verification remains in Phase 2.
+
+## Phase 2 and Phase 3 Update (2026-11-30)
+
+- Sessions now require `JWT_SECRET`; issued tokens expire after seven days and
+  verification checks the HS256 signature, expiry, and User ID claim.
+- `requireAuthenticatedAccount()` verifies the session, loads the User, and
+  resolves an active Account in MongoDB. Dashboard data loaders and the trade
+  action perform this DB-backed check themselves.
+- Signup provisions an active simulated Account and an Account-scoped Fund
+  with ₹150,000 starting paper cash. Login provisions a missing Account for
+  legacy Users. An unassigned legacy Fund is attached to the User's primary
+  Account.
+- Fund, Order, Position, and Holding operations in application code are
+  scoped by `accountId`. Seed scripts create a development User and Account;
+  replacing seeded portfolio rows requires the explicit `--reset` flag and is
+  limited to that Account.
+- Existing Order, Position, and Holding documents still need a one-time
+  backfill from their legacy `userId` to the User's active primary Account.
+  Those documents remain untouched and are not shown until migrated.
+- Phase 4 Execution, Ledger Entry, and accounting consistency work remains
+  planned.
+
+## Phase 4 Part 1 Update (2026-12-01)
+
+- Added platform-level `Instrument` catalog records, Account-owned `Execution`
+  and append-only `LedgerEntry` schemas, and one-per-Account `Watchlist` schema.
+- Extended Order, Position, Holding, and Fund with backward-compatible target
+  domain fields and indexes. Legacy dashboard fields and trade action behavior
+  remain active; the execution/accounting engine is not implemented.
+- Added a shared default catalog of 18 NSE equities plus `NIFTY 50` and
+  `SENSEX`. Market Data inserts missing instruments only and does not overwrite
+  existing catalog rows.
+- Added a replaceable server `MarketDataProvider` backed by deterministic
+  simulated quotes, OHLC candles, and five-level market depth. Supplied time
+  values produce repeatable, bounded, tick-aligned output.
+- Added authenticated JSON GET endpoints for Instrument search, quotes, OHLC,
+  and market depth. Unauthenticated calls receive JSON `401`; invalid
+  parameters return `400`; unknown or halted symbols return `404`.
+- Development seed setup now ensures the shared Instrument catalog. Watchlist
+  UI wiring remains deferred to Phase 5. The server-authoritative accounting
+  transaction is implemented in the Phase 4 Part 2 update below.
+
+## Phase 4 Part 2 Update (2026-12-01)
+
+- Added pure trading domain modules for paise rounding, tick validation,
+  deterministic simulated fees, input validation, weighted average cost,
+  realized P&L, signed Ledger construction, and cash/used-margin reconciliation.
+- Added a server-only transaction helper. Replica-set deployments use
+  Mongoose transactions. Standalone development/test MongoDB logs one warning
+  and retries the operation without a session; production fails closed when
+  transactions are unsupported.
+- Replaced client-priced order mutation with an Account-scoped Order service
+  using active EQUITY Instruments and deterministic server quotes. Marketable
+  MARKET/LIMIT Orders fill immediately; resting LIMIT buys hold cash and
+  resting LIMIT sells reserve inventory.
+- Immediate fills append Execution and Ledger records and update the Fund and
+  either CNC Holding or MIS Position. Order cancellation releases the exact
+  cash or inventory reservation; modification can adjust reservations or
+  execute a now-marketable LIMIT Order.
+- Added Account-scoped deposit and withdrawal services and Server Actions.
+  New simulated accounts now receive an opening DEPOSIT Ledger Entry matching
+  their initial paper cash.
+- The Funds and Order actions are not yet wired to dashboard controls. The
+  dashboard still reads legacy fields; Phase 5 must connect these workflows
+  and switch portfolio reporting to the target fields. Existing local Fund
+  balances without Ledger history and legacy portfolio rows need a deliberate
+  append-only/account ownership backfill before full historical reconciliation.

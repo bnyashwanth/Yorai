@@ -16,15 +16,23 @@ The repository currently contains these Mongoose models:
 | Model | Current fields and behavior | Status |
 | --- | --- | --- |
 | User | `name`, unique `email`, password, timestamps. Passwords are expected to be bcrypt hashes. | Partial |
-| Fund | `availableMargin`, `usedMargin`, `availableCash`, `openingBalance`, `payin`, timestamps. Runtime uses the first record. | Partial |
-| Order | `name`, `qty`, `price`, `mode`, `status`, `product`, `exchange`, timestamps. No owner or Execution reference. | Partial |
-| Position | `product`, `name`, `qty`, `avg`, `price`, `net`, `day`, `isLoss`, timestamps. Mutated by the trade action. | Partial |
-| Holding | `name`, `qty`, `avg`, `price`, `net`, `day`, timestamps. Seeded and read by pages; new Orders do not update it. | Partial |
+| Account | `userId`, `name`, `type`, `baseCurrency`, `status`, timestamps. Signup creates an active simulated Account. | Present |
+| Instrument | Platform catalog with unique symbol, exchange/type, currency, base price, tick/lot sizes, and status. | Present |
+| Fund | `accountId`, legacy `userId`, cash/margin balances, `payout`, `realizedPnL`, `charges`, timestamps. Reads are Account-scoped. | Partial |
+| Order | Legacy fields remain; target Instrument, symbol, side, quantity/fill, reserved quantity/amount, order type, execution price, rejection, and submission fields are written by the trading service. | Present; dashboard lifecycle controls pending |
+| Execution | Account-owned simulated fill record with Order/Instrument references, symbol, side, quantity, price, fees, source, and execution time. | Present; simulated |
+| Position | Legacy fields remain and are synchronized with target Instrument, symbol, quantity, reservation, average price, P&L, and last price fields by MIS fills. | Present; dashboard still reads legacy fields |
+| Holding | Legacy fields remain and are synchronized with target Instrument, symbol, quantity, reservation, average cost, current price, market value, and P&L fields by CNC fills. | Present; dashboard still reads legacy fields |
+| LedgerEntry | Account-owned signed financial event with polymorphic reference, immutable creation time, and append-only writers. | Present |
+| Watchlist | One Account-owned list of Instrument references. | Present |
 
-Current Fund, Order, Position, and Holding documents have no reliable User or
-Account ownership. Relationships are implicit through stock `name`; there is
-no Instrument reference, Execution model, Ledger Entry model, migration, or
-transaction definition.
+New Account-owned trading records require `accountId`; the legacy `userId`
+fields and dashboard-facing Order/Position/Holding fields remain during the
+transition. Unique Instrument/Position/Holding/Fund indexes prevent duplicate
+records. Position and Holding uniqueness filters require an ObjectId
+`instrumentId`, so legacy records without one do not conflict. Existing Order,
+Position, and Holding documents still need a one-time ownership and
+Instrument-reference backfill before they can participate in the new flow.
 
 ## Target Domain Relationship
 
@@ -40,9 +48,9 @@ User
       -> Journal Entry / Trade Thesis / Goal / Trading Rule / Alert / Workspace
 ```
 
-The target relationship is proposed. A single simulated Account per User may
-be sufficient initially, but retaining `accountId` keeps future broker support
-possible.
+The User-to-Account relationship is implemented. A single simulated Account
+per User is provisioned initially; retaining `accountId` keeps future broker
+support possible.
 
 ## User
 
@@ -102,6 +110,11 @@ Instrument
 
 Instrument is platform data; it does not need `accountId`.
 
+The current default catalog contains 18 equities and the `NIFTY 50` and
+`SENSEX` indices. The catalog is shared with development seed scripts and
+inserted with non-destructive upserts. Catalog `basePrice` values are simulator
+inputs, not live exchange prices.
+
 ## Order
 
 An Order is what the User requested.
@@ -111,11 +124,17 @@ Order
   _id
   accountId
   instrumentId
+  symbol
   side: BUY | SELL
   quantity
+  filledQuantity
+  reservedQuantity
+  reservedAmount
   orderType: MARKET | LIMIT | STOP | STOP_LIMIT
   limitPrice
   triggerPrice
+  averageExecutionPrice
+  rejectionReason
   product
   exchange
   status
@@ -137,6 +156,8 @@ Execution
   accountId
   orderId
   instrumentId
+  symbol
+  side: BUY | SELL
   quantity
   price
   fees
@@ -148,6 +169,10 @@ Execution
 Average execution price must be derived from Executions, not accepted from the
 browser.
 
+The trading service writes an Execution for each immediate simulated fill.
+An open LIMIT Order has no Execution until a modification crosses the current
+server quote. There is no background matcher or exchange connection.
+
 ## Position and Holding
 
 A Position represents current trading exposure. A Holding represents longer-
@@ -155,16 +180,20 @@ lived owned inventory where product semantics require that distinction.
 
 ```text
 Position
-  _id, accountId, instrumentId, product, quantity, averagePrice
+  _id, accountId, instrumentId, symbol, product, quantity, reservedQuantity, averagePrice
   realizedPnL, unrealizedPnL, lastPrice, openedAt, updatedAt
 
 Holding
-  _id, accountId, instrumentId, quantity, averageCost, currentPrice
+  _id, accountId, instrumentId, symbol, quantity, averageCost, currentPrice
   marketValue, realizedPnL, unrealizedPnL, updatedAt
 ```
 
 Both are derived from Executions and must not become unrelated sources of
 truth for the same quantity.
+
+The trading service writes both target fields and legacy display fields while
+the dashboard continues to read the legacy fields. CNC Orders update Holdings;
+MIS Orders update Positions. Sells can use only unreserved quantity.
 
 ## Fund and Ledger Entry
 
@@ -184,6 +213,46 @@ LedgerEntry
 Possible Ledger Entry types include `DEPOSIT`, `WITHDRAWAL`, `ORDER_HOLD`,
 `ORDER_RELEASE`, `TRADE_DEBIT`, `TRADE_CREDIT`, `FEE`, `REALIZED_PNL`, and
 `ADJUSTMENT`.
+
+`LedgerEntry` is append-only at the Mongoose model boundary and has an
+immutable `createdAt`. New simulated accounts receive an opening DEPOSIT
+entry matching their initial paper cash. Trading and Funds services append
+entries with these signed amounts:
+
+| Type | Signed amount | Counts toward available cash |
+| --- | --- | --- |
+| `DEPOSIT` | `+amount` | Yes |
+| `WITHDRAWAL` | `-amount` | Yes |
+| `ORDER_HOLD` | `-reservedAmount` | Yes |
+| `ORDER_RELEASE` | `+releasedAmount` | Yes |
+| `TRADE_DEBIT` | `-buyNotional` | Yes |
+| `TRADE_CREDIT` | `+sellNotional` | Yes |
+| `FEE` | `-fees` | Yes |
+| `ADJUSTMENT` | signed | Yes |
+| `REALIZED_PNL` | `(fillPrice - averageCost) * quantity` | No |
+
+The reconciliation formulas are `Fund.availableCash = sum(cash-impacting
+LedgerEntry.amount)` and `Fund.usedMargin = -sum(ORDER_HOLD.amount +
+ORDER_RELEASE.amount)`. Realized P&L is an audit event and is not added to cash a
+second time.
+
+## Watchlist
+
+The current `Watchlist` schema stores one Account-owned list of Instrument
+ObjectIds. A unique `accountId` index allows one list per Account. The existing
+client Watchlist is not yet connected to this collection.
+
+## Deterministic Market Data
+
+The `MarketDataProvider` contract returns quotes, OHLC candles, five-level
+market depth, and Instrument summaries. The server simulator derives bounded,
+tick-aligned values from the Instrument's symbol, base price, and time bucket.
+An explicit time produces repeatable data. The provider is simulated and does
+not connect to an exchange or broker.
+
+Authenticated GET routes expose Instrument search, quotes, OHLC, and depth.
+They resolve the session and active Account for authorization; Market Data
+itself remains platform-level data and is not duplicated per Account.
 
 ## Personal Trading Intelligence
 
@@ -210,7 +279,7 @@ available balance, Position ownership, or Order authorization.
 Every Account-owned document must include a reliable ownership boundary:
 
 ```text
-Order, Execution, Position, Holding, Fund, Ledger Entry,
+Order, Execution, Position, Holding, Fund, Ledger Entry, Watchlist,
 Trade Thesis, Journal Entry, Goal, Trading Rule, Alert, Workspace
 ```
 
@@ -230,14 +299,21 @@ or another explicit consistency strategy supported by the deployment.
 
 ## Migration Order
 
-1. Add User or Account ownership to current trading records.
-2. Introduce Instrument references.
-3. Define Order fields and legal statuses.
-4. Add Execution records.
-5. Add Ledger Entries and accounting events.
-6. Rebuild Position updates from Executions.
-7. Reconcile Holdings and update dashboard queries.
-8. Add personal intelligence entities after the trading foundation is stable.
+1. **Application code complete:** add Account ownership to current trading
+   records. Backfill existing documents by mapping each record's legacy
+   `userId` to that User's active primary Account before restoring visibility.
+2. **Part 1 complete:** add the platform Instrument catalog, references and
+   backward-compatible target fields, plus Execution, LedgerEntry, and
+   Watchlist schemas.
+3. **Part 1 complete:** establish the deterministic server Market Data
+   provider and authenticated read-only API routes.
+4. **Part 2 complete:** validate and execute simulated MARKET/LIMIT Orders;
+   append Executions and signed Ledger events; update Funds and inventory;
+   support scoped cancellation and modification; and expose Funds actions.
+5. Backfill legacy Fund opening balances and Account-owned Order, Position,
+   and Holding rows before relying on complete historical reconciliation.
+6. Phase 5 must connect dashboard controls and views to these services and
+   target fields before adding personal intelligence entities.
 
 Do not perform a destructive migration until the development database and seed
 workflow are understood.

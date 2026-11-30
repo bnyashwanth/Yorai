@@ -2,6 +2,12 @@ import mongoose, { Schema, models } from "mongoose";
 
 const PositionSchema = new Schema(
   {
+    accountId: {
+      type: Schema.Types.ObjectId,
+      ref: "Account",
+      required: true,
+      index: true,
+    },
     userId: {
       type: Schema.Types.ObjectId,
       ref: "User",
@@ -17,6 +23,53 @@ const PositionSchema = new Schema(
     name: {
       type: String,
       required: true,
+      trim: true,
+    },
+
+    instrumentId: {
+      type: Schema.Types.ObjectId,
+      ref: "Instrument",
+    },
+
+    symbol: {
+      type: String,
+      uppercase: true,
+      trim: true,
+    },
+
+    quantity: {
+      type: Number,
+      min: Number.MIN_VALUE,
+    },
+
+    reservedQuantity: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    averagePrice: {
+      type: Number,
+      min: Number.MIN_VALUE,
+    },
+
+    realizedPnL: {
+      type: Number,
+      default: 0,
+    },
+
+    unrealizedPnL: {
+      type: Number,
+      default: 0,
+    },
+
+    lastPrice: {
+      type: Number,
+      min: Number.MIN_VALUE,
+    },
+
+    openedAt: {
+      type: Date,
     },
 
     qty: {
@@ -50,6 +103,14 @@ const PositionSchema = new Schema(
     },
   },
   { timestamps: true }
+);
+
+PositionSchema.index(
+  { accountId: 1, instrumentId: 1, product: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { instrumentId: { $type: "objectId" } },
+  }
 );
 
 const Position =

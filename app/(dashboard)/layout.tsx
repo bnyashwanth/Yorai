@@ -2,12 +2,15 @@ import Menu from "@/components/dashboard/Menu";
 import WatchList from "@/components/dashboard/WatchList";
 import OrderModal from "@/features/dashboard/watchlist/OrderModal";
 import Image from "next/image";
+import { requireAuthenticatedAccount } from "@/lib/auth/session";
 
-export default function DashboardLayout({
+export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const authenticatedAccount = await requireAuthenticatedAccount();
+
   return (
     <div className="flex h-screen bg-white overflow-hidden text-[#424242] font-sans">
       
@@ -47,7 +50,10 @@ export default function DashboardLayout({
           </div>
 
           {/* Navigation Menu (Dashboard, Orders, etc.) */}
-          <Menu />
+          <Menu
+            userName={authenticatedAccount.user.name}
+            email={authenticatedAccount.user.email}
+          />
 
         </header>
 

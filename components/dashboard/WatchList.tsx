@@ -6,7 +6,6 @@ import {
   ChevronDown,
   ChevronUp,
   MoreVertical,
-  BarChart3,
   Maximize2,
   Pencil,
   Layers,
@@ -124,7 +123,7 @@ export default function WatchList() {
       key={item.symbol}
       onMouseEnter={() => setHoveredIndex(index)}
       onMouseLeave={() => setHoveredIndex(null)}
-      className="relative flex h-[53px] items-center border-t border-[#eee] bg-white px-3 hover:bg-[#fafafa]"
+      className="relative flex h-13.25 items-center border-t border-[#eee] bg-white px-3 hover:bg-[#fafafa]"
     >
       {/* Symbol */}
       <div className="min-w-0 flex-1">
@@ -217,7 +216,7 @@ export default function WatchList() {
         /* Normal market data */
         <div className="flex items-center gap-3 text-[13px]">
           <span
-            className={`w-[55px] text-right ${
+            className={`w-13.75 text-right ${
               isUp ? "text-[#387ed1]" : "text-[#f04444]"
             }`}
           >
@@ -226,7 +225,7 @@ export default function WatchList() {
           </span>
 
           <span
-            className={`w-[52px] text-right ${
+            className={`w-13 text-right ${
               isUp ? "text-[#387ed1]" : "text-[#f04444]"
             }`}
           >
@@ -247,7 +246,7 @@ export default function WatchList() {
           )}
 
           <span
-            className={`w-[58px] text-right font-mono ${
+            className={`w-14.5 text-right font-mono ${
               isUp ? "text-[#387ed1]" : "text-[#f04444]"
             }`}
           >
@@ -266,7 +265,7 @@ export default function WatchList() {
         <div className="flex h-full items-center gap-7 text-[13px] text-[#999]">
           <button className="relative h-full text-[#387ed1]">
             1
-            <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#ff5722]" />
+            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#ff5722]" />
           </button>
 
           <button className="hover:text-[#387ed1]">2</button>

@@ -43,6 +43,8 @@ quality-check results are documented.
 
 **Goal:** Make the current application structurally coherent.
 
+**Status:** Complete (2026-11-30).
+
 - Choose one supported route-guard convention.
 - Consolidate the overlapping dashboard layouts.
 - Remove or reconnect the legacy `/api/orders` consumer after checking
@@ -56,6 +58,8 @@ predictable dashboard shell.
 
 **Goal:** Establish a server-authoritative security boundary.
 
+**Status:** Complete (2026-11-30).
+
 - Centralize session parsing and JWT signature/expiry validation.
 - Require an explicit production secret; remove the fallback secret.
 - Validate Server Action input on the server.
@@ -68,6 +72,9 @@ data, and action authorization does not depend on client values.
 
 **Goal:** Prevent users from sharing one global paper account.
 
+**Status:** Application paths complete (2026-11-30); existing local portfolio
+documents still require an Account ownership backfill.
+
 - Add an Account relationship to Fund, Order, Position, and Holding.
 - Scope every read and mutation to the authenticated Account.
 - Update seed scripts to create explicit development Accounts.
@@ -79,28 +86,40 @@ data, and action authorization does not depend on client values.
 
 **Goal:** Make simulated trading financially consistent.
 
-- Define Instrument, Order, Execution, Position, Holding, Fund, and Ledger
-  Entry responsibilities.
-- Define legal Order state transitions.
-- Start with validated MARKET and LIMIT Orders.
-- Make pricing server-authoritative through a deterministic simulator.
-- Apply Execution, Funds, Position, Holding, and Ledger Entry changes as one
-  logical accounting operation.
-- Reject invalid sells and insufficient funds.
+**Status:** Complete (2026-12-01). Part 1 established the trading models and
+simulated Market Data boundary; Part 2 added server-authoritative execution,
+accounting, Funds actions, and Order lifecycle services.
+
+- **Part 1 complete:** define the Instrument catalog, Execution and Ledger
+  Entry schemas, backward-compatible Order/Position/Holding/Fund fields, and
+  Account Watchlist schema.
+- **Part 1 complete:** provide deterministic server Market Data and
+  authenticated read-only Instrument, quote, OHLC, and depth API routes.
+- **Part 2 complete:** validate MARKET and LIMIT Orders on the server and
+  price them from the deterministic simulator.
+- **Part 2 complete:** apply Execution, Funds, Position/Holding, and signed
+  Ledger Entry changes in one MongoDB transaction where supported.
+- **Part 2 complete:** reject invalid or underfunded Orders, reserve cash or
+  sell inventory for resting LIMIT Orders, and support scoped cancellation and
+  modification.
+- **Part 2 complete:** expose Account-scoped deposit and withdrawal actions.
 
 **Exit criteria:** An Order produces a traceable Execution and consistent
-Funds, Position or Holding, P&L, and Ledger state.
+Funds, Position or Holding, P&L, and Ledger state. Met for new server Orders;
+existing local Fund history and portfolio ownership still need backfills.
 
 ## Phase 5: Complete Trading Terminal
 
 **Goal:** Connect the reliable foundation to the dashboard workflow.
 
-- Persist user-owned Watchlists and implement Instrument search.
-- Add quote, OHLC, volume, and deterministic depth boundaries.
+- Persist Account-owned Watchlists and implement the Instrument search UI.
+- Connect the dashboard Watchlist UI to the existing catalog and Market Data
+  API.
 - Complete Order ticket validation and confirmation.
 - Add open Order history, cancellation, modification, and Execution details.
 - Derive Holdings, Positions, Funds, exposure, and P&L from authoritative
   Account data.
+- Connect the Funds page to its deposit and withdrawal actions.
 
 **Exit criteria:** A user can search, watch, research, place an Order, receive
 an Execution, inspect Portfolio state, and manage eligible Orders.

@@ -34,13 +34,18 @@ Discover -> Research -> Decide -> Execute -> Monitor -> Review -> Learn
 | Area | Status | Current evidence |
 | --- | --- | --- |
 | Marketing site | Present | Home, About, Products, Pricing, Support, Login, Signup routes. |
-| Signup and login | Partial | Server Actions, bcrypt hashes, JWT cookie; verification is incomplete. |
+| Signup and login | Present | Validated Server Actions, bcrypt hashes, expiring JWTs with explicit `JWT_SECRET`, and active Account provisioning. |
 | Logout | Present | Server Action clears the session cookie. |
 | Dashboard routes | Partial | Overview, Orders, Holdings, Positions, Funds, Apps, Profile. |
-| Orders | Partial | Orders can be displayed and a simulated action can create them. |
-| Positions | Partial | A trade action mutates Positions, without ownership or full validation. |
-| Holdings | Partial | Seeded Holdings are displayed but are not updated by new Orders. |
-| Funds | Partial | A global Fund record is displayed and mutated by the action. |
+| Dashboard shell | Present | Dashboard routes share one terminal layout with navigation and Watchlist. |
+| Account ownership | Partial | Dashboard reads and trade writes are scoped to the authenticated `accountId`; existing records need a backfill. |
+| Orders | Partial | Server-priced MARKET/LIMIT Orders, cancellation, modification, rejection, and fill handling are account-scoped; dashboard lifecycle controls remain pending. |
+| Positions | Partial | MIS fills update Account-scoped Position target and legacy fields; the dashboard still reads legacy fields. |
+| Holdings | Partial | CNC fills update Account-scoped Holding target and legacy fields; legacy records still need backfill. |
+| Funds | Partial | Deposit, withdrawal, hold, release, fill, and P&L updates are account-scoped; Funds page controls remain unwired. |
+| Instrument catalog | Present | Shared 18-equity and two-index catalog is ensured in MongoDB without overwriting existing entries. |
+| Market Data API | Present (Simulated) | Authenticated Instrument search, quote, OHLC, and five-level market-depth routes use a replaceable server provider. |
+| Execution and Ledger | Present (Simulated) | Immediate fills create Executions; signed append-only Ledger Entries record cash and realized P&L. |
 | Charts | Partial | Holdings chart uses Chart.js; historical Market Data is absent. |
 | Support | Partial | UI exists; ticket persistence is not confirmed. |
 
@@ -48,32 +53,30 @@ Discover -> Research -> Decide -> Execute -> Monitor -> Review -> Learn
 
 | Feature | Status | Limitation |
 | --- | --- | --- |
-| Watchlist prices | Simulated | Hardcoded instruments and browser-side random drift. |
-| Indices | Simulated | Values are hardcoded or locally simulated. |
-| Order fills | Simulated | Orders are marked completed without an Execution layer. |
+| Watchlist prices | Simulated | The existing UI still uses browser-side random drift; server simulator API is available but not wired into the UI. |
+| Indices | Simulated | The server API simulates `NIFTY 50` and `SENSEX`; current dashboard values remain local until the Phase 5 UI wiring. |
+| Order fills | Simulated | Marketable Orders fill at deterministic server quotes; resting LIMIT Orders hold funds or reserve shares until modified or cancelled. There is no background matching loop or exchange. |
 | Portfolio history | Simulated | Seed data is not a complete accounting history. |
-| Profile data | Simulated | Dashboard profile values are hardcoded. |
+| Profile data | Present | Profile shows the authenticated User and active Account details. |
 
-## Broken Features
+## Known Limitations
 
 | Feature | Status | Reason |
 | --- | --- | --- |
-| Production build | Broken | Both `middleware.ts` and `proxy.ts` are present. |
-| Legacy order API path | Broken | `BuyActionWindow.tsx` calls `/api/orders`, but no route handler exists. |
-| Multi-user trading data | Broken | Fund, Order, Position, and Holding data is global. |
-| Dashboard composition | Broken | Parent and nested layouts can duplicate terminal UI. |
+| Legacy portfolio visibility | Partial | Existing Order, Position, and Holding documents without `accountId` need a deliberate backfill. |
+| Legacy Fund reconciliation | Partial | Existing Funds with no opening Ledger Entry need a one-time append-only opening adjustment before full historical reconciliation. |
 
 ## Missing Features
 
-- Verified session parsing and Account ownership.
-- Instrument catalog and functional search/filtering.
-- Execution and fill records.
-- Ledger Entries and atomic portfolio accounting.
-- Order cancellation, modification, and complete lifecycle handling.
-- Server-authoritative quotes, historical OHLC, Realtime, and market depth.
+- One-time backfill of legacy trading records to an Account.
+- Instrument search UI and Watchlist persistence/wiring.
+- Dashboard controls for Order cancellation/modification and Execution details.
+- Funds page controls for the deposit and withdrawal Server Actions.
+- Dashboard portfolio reads derived from target fields and Executions.
+- Realtime/exchange Market Data; the current quote, OHLC, and depth API is simulated.
 - Consistent Holdings, Positions, Funds, and P&L derived from Executions.
-- Functional notifications, support tickets, Funds actions, and profile data.
-- Test infrastructure and automated authorization/accounting coverage.
+- Functional notifications and support tickets.
+- Database-backed integration coverage for transaction and lifecycle flows.
 
 ## MVP
 

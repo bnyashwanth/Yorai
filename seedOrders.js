@@ -1,6 +1,3 @@
-const url = "mongodb://localhost:27017";
-const dbName = "yorai"; 
-
 // Helper to set realistic times for "today" (e.g., 9:15 AM market open)
 const today = new Date();
 const t = (hours, minutes, seconds) => new Date(today.getFullYear(), today.getMonth(), today.getDate(), hours, minutes, seconds);
@@ -31,20 +28,33 @@ const realisticOrders = [
 ];
 
 async function main() {
-  const { MongoClient } = await import("mongodb");
-  const client = new MongoClient(url);
+  const seed = await import("./scripts/seedHelpers.mjs");
+
   try {
-    await client.connect();
-    const db = client.db(dbName);
+    const db = await seed.connectSeedDatabase();
+    const { user, account } = await seed.ensureDevelopmentAccount(db);
     const collection = db.collection("orders");
-    
-    await collection.deleteMany({}); // Wipe the robotic data
-    await collection.insertMany(realisticOrders);
-    console.log("Successfully seeded realistic trading history!");
-  } catch (err) {
-    console.error(err);
+
+    await seed.prepareSeedCollection(
+      collection,
+      account._id,
+      process.argv.includes("--reset"),
+      "orders"
+    );
+
+    await collection.insertMany(
+      realisticOrders.map((order) => ({
+        ...order,
+        userId: user._id,
+        accountId: account._id,
+      }))
+    );
+    console.log("Seeded realistic order history for the development account.");
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : "Order seed failed.");
+    process.exitCode = 1;
   } finally {
-    await client.close();
+    await seed.disconnectSeedDatabase();
   }
 }
 

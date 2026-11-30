@@ -14,8 +14,20 @@ const navLinks = [
   { name: "Apps", path: "/dashboard/apps" },
 ];
 
-export default function Menu() {
+type MenuProps = {
+  userName: string;
+  email: string;
+};
+
+export default function Menu({ userName, email }: MenuProps) {
   const pathname = usePathname();
+  const initials = userName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
 
   return (
     <div className="flex items-center h-full">
@@ -51,51 +63,33 @@ export default function Menu() {
 
         <div className="flex items-center space-x-2 cursor-pointer group relative h-full">
           <div className="w-8 h-8 bg-[#fbfbfb] border border-[#eee] text-[#f36616] rounded-full flex items-center justify-center font-medium text-[11px]">
-            ZU
+            {initials}
           </div>
-          <span className="text-[13px] text-[#424242] font-medium">USERID</span>
+          <span className="text-[13px] text-[#424242] font-medium">{userName}</span>
           <ChevronDown size={14} className="text-[#9b9b9b]" />
 
-          {/* Simple Dropdown for Logout */}
-          {/* <div className="absolute top-[50px] right-0 w-48 bg-white border border-[#eee] shadow-[0_5px_15px_rgba(0,0,0,0.08)] rounded hidden group-hover:block z-50">
+          <div className="absolute top-[50px] right-0 w-48 bg-white border border-[#eee] shadow-[0_5px_15px_rgba(0,0,0,0.08)] rounded hidden group-hover:block z-50">
             <div className="p-4 border-b border-[#eee]">
-              <p className="text-[13px] font-medium text-[#424242]">User Name</p>
-              <p className="text-[11px] text-[#9b9b9b]">user@example.com</p>
+              <p className="text-[13px] font-medium text-[#424242]">{userName}</p>
+              <p className="text-[11px] text-[#9b9b9b]">{email}</p>
             </div>
+
+            <Link
+              href="/dashboard/profile"
+              className="w-full block text-left px-4 py-3 text-[13px] text-[#424242] hover:bg-[#f9f9f9] hover:text-[#f36616] transition-colors border-b border-[#eee]"
+            >
+              My Profile
+            </Link>
+
             <form action={logoutAction}>
-              <button 
-                type="submit" 
+              <button
+                type="submit"
                 className="w-full text-left px-4 py-3 text-[13px] text-[#424242] hover:bg-[#f9f9f9] hover:text-[#f36616] transition-colors"
               >
                 Logout
               </button>
             </form>
-          </div> */}
-
-          {/* Simple Dropdown for Profile & Logout */}
-<div className="absolute top-[50px] right-0 w-48 bg-white border border-[#eee] shadow-[0_5px_15px_rgba(0,0,0,0.08)] rounded hidden group-hover:block z-50">
-  <div className="p-4 border-b border-[#eee]">
-    <p className="text-[13px] font-medium text-[#424242]">BN Yashwanth</p>
-    <p className="text-[11px] text-[#9b9b9b]">bnyashwanth2006@gmail.com</p>
-  </div>
-  
-  {/* NEW: Link to your Profile Page */}
-  <Link 
-    href="/dashboard/profile"
-    className="w-full block text-left px-4 py-3 text-[13px] text-[#424242] hover:bg-[#f9f9f9] hover:text-[#f36616] transition-colors border-b border-[#eee]"
-  >
-    My Profile
-  </Link>
-
-  <form action={logoutAction}>
-    <button 
-      type="submit" 
-      className="w-full text-left px-4 py-3 text-[13px] text-[#424242] hover:bg-[#f9f9f9] hover:text-[#f36616] transition-colors"
-    >
-      Logout
-    </button>
-  </form>
-</div>
+          </div>
         </div>
       </div>
     </div>

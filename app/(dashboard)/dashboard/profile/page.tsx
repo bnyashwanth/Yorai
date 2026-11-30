@@ -1,48 +1,54 @@
-import { User, Mail, Phone, MapPin, Building, ShieldCheck } from "lucide-react";
+import { Building, Mail, ShieldCheck, User } from "lucide-react";
+import { requireAuthenticatedAccount } from "@/lib/auth/session";
 
-export default function ProfilePage() {
+export default async function ProfilePage() {
+  const { user, account } = await requireAuthenticatedAccount();
+  const initials = user.name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+
   return (
     <div className="bg-white pb-10">
       <h2 className="text-[22px] font-medium text-[#424242] mb-6">
-        Account & Profile
+        Account &amp; Profile
       </h2>
 
       <div className="flex flex-col md:flex-row gap-8">
-        {/* Left Column: Avatar & Basic Info */}
         <div className="w-full md:w-1/3">
           <div className="border border-[#eee] rounded-md p-6 text-center">
             <div className="w-24 h-24 bg-[#f3f7ff] text-[#387ed1] text-2xl rounded-full flex items-center justify-center font-medium mx-auto mb-4">
-              BY
+              {initials}
             </div>
-            <h3 className="text-xl font-medium text-[#424242]">BN Yashwanth</h3>
-            <p className="text-sm text-[#9b9b9b] mb-4">USERID • Active</p>
-            
+            <h3 className="text-xl font-medium text-[#424242]">{user.name}</h3>
+            <p className="text-sm text-[#9b9b9b] mb-4">{account.name}</p>
+
             <div className="inline-flex items-center space-x-1 px-3 py-1 bg-green-50 text-[#4caf50] rounded-full text-xs font-medium">
               <ShieldCheck size={14} />
-              <span>KYC Verified</span>
+              <span>{account.status}</span>
             </div>
           </div>
 
           <div className="border border-[#eee] rounded-md p-6 mt-6">
-            <h4 className="text-sm font-medium text-[#424242] mb-4">Trading Segments</h4>
-            <div className="space-y-3">
-              <div className="flex justify-between items-center text-sm">
-                <span className="text-[#9b9b9b]">NSE, BSE</span>
-                <span className="text-[#4caf50] font-medium">Active</span>
+            <h4 className="text-sm font-medium text-[#424242] mb-4">
+              Trading Account
+            </h4>
+            <div className="space-y-3 text-sm">
+              <div className="flex justify-between gap-4">
+                <span className="text-[#9b9b9b]">Type</span>
+                <span className="text-[#424242]">{account.type}</span>
               </div>
-              <div className="flex justify-between items-center text-sm">
-                <span className="text-[#9b9b9b]">NFO, BFO</span>
-                <span className="text-[#4caf50] font-medium">Active</span>
-              </div>
-              <div className="flex justify-between items-center text-sm">
-                <span className="text-[#9b9b9b]">MCX</span>
-                <span className="text-[#e53935] font-medium text-xs border border-[#e53935] px-2 py-0.5 rounded cursor-pointer hover:bg-red-50 transition">Activate</span>
+              <div className="flex justify-between gap-4">
+                <span className="text-[#9b9b9b]">Base currency</span>
+                <span className="text-[#424242]">{account.baseCurrency}</span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Right Column: Detailed Info Tabs */}
         <div className="w-full md:w-2/3 border border-[#eee] rounded-md p-8">
           <h3 className="text-lg font-medium text-[#424242] mb-6 border-b border-[#eee] pb-4">
             Personal Details
@@ -50,50 +56,34 @@ export default function ProfilePage() {
 
           <div className="space-y-6">
             <div className="flex items-start space-x-4">
+              <User size={18} className="text-[#9b9b9b] mt-1" />
+              <div>
+                <p className="text-xs text-[#9b9b9b] mb-1">Name</p>
+                <p className="text-sm text-[#424242] font-medium">{user.name}</p>
+              </div>
+            </div>
+
+            <div className="flex items-start space-x-4">
               <Mail size={18} className="text-[#9b9b9b] mt-1" />
               <div>
                 <p className="text-xs text-[#9b9b9b] mb-1">Email Address</p>
-                <p className="text-sm text-[#424242] font-medium">bnyashwanth2006@gmail.com</p>
-              </div>
-            </div>
-
-            <div className="flex items-start space-x-4">
-              <Phone size={18} className="text-[#9b9b9b] mt-1" />
-              <div>
-                <p className="text-xs text-[#9b9b9b] mb-1">Mobile Number</p>
-                <p className="text-sm text-[#424242] font-medium">+91 9876543210</p>
-              </div>
-            </div>
-
-            <div className="flex items-start space-x-4">
-              <User size={18} className="text-[#9b9b9b] mt-1" />
-              <div>
-                <p className="text-xs text-[#9b9b9b] mb-1">PAN Number</p>
-                <p className="text-sm text-[#424242] font-medium">ABCDE1234F</p>
-              </div>
-            </div>
-
-            <div className="flex items-start space-x-4">
-              <MapPin size={18} className="text-[#9b9b9b] mt-1" />
-              <div>
-                <p className="text-xs text-[#9b9b9b] mb-1">Registered Address</p>
-                <p className="text-sm text-[#424242] font-medium">
-                  Bengaluru, Karnataka, India
-                </p>
+                <p className="text-sm text-[#424242] font-medium">{user.email}</p>
               </div>
             </div>
           </div>
 
           <h3 className="text-lg font-medium text-[#424242] mb-6 mt-10 border-b border-[#eee] pb-4">
-            Bank Details
+            Account Details
           </h3>
 
           <div className="flex items-start space-x-4">
             <Building size={18} className="text-[#9b9b9b] mt-1" />
             <div>
-              <p className="text-xs text-[#9b9b9b] mb-1">HDFC Bank (Primary)</p>
-              <p className="text-sm text-[#424242] font-medium">XXXX XXXX 1234</p>
-              <p className="text-xs text-[#9b9b9b] mt-1">Branch: Bengaluru Central</p>
+              <p className="text-xs text-[#9b9b9b] mb-1">Account ID</p>
+              <p className="text-sm text-[#424242] font-medium">
+                {account._id.toString()}
+              </p>
+              <p className="text-xs text-[#9b9b9b] mt-1">{account.name}</p>
             </div>
           </div>
         </div>
