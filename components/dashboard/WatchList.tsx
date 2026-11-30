@@ -6,7 +6,6 @@ import {
   ChevronDown,
   ChevronUp,
   MoreVertical,
-  BarChart3,
   Maximize2,
   Pencil,
   Layers,

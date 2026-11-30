@@ -1,41 +1,20 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import jwt from "jsonwebtoken";
 
-function getJwtSecret(): string {
-  const secret = process.env.JWT_SECRET;
-
-  if (!secret) {
-    throw new Error("JWT_SECRET is not configured.");
-  }
-
-  return secret;
-}
-
-export function proxy(request: NextRequest) {
+export function proxy(request: NextRequest): NextResponse {
   const pathname = request.nextUrl.pathname;
-  const token = request.cookies.get("yorai_session")?.value;
-
-  let isAuthenticated = false;
-
-  // Verify the session token if one exists
-  if (token) {
-    try {
-      jwt.verify(token, getJwtSecret());
-      isAuthenticated = true;
-    } catch {
-      isAuthenticated = false;
-    }
-  }
+  const hasSessionCookie = Boolean(
+    request.cookies.get("yorai_session")?.value
+  );
 
   // Protected routes
-  if (pathname.startsWith("/dashboard") && !isAuthenticated) {
+  if (pathname.startsWith("/dashboard") && !hasSessionCookie) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
   // Prevent authenticated users from visiting login/signup
   if (
-    isAuthenticated &&
+    hasSessionCookie &&
     (pathname.startsWith("/login") || pathname.startsWith("/signup"))
   ) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
@@ -45,5 +24,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/login", "/signup"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)"],
 };

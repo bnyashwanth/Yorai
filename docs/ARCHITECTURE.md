@@ -73,10 +73,10 @@ The public route group contains `/`, `/about`, `/products`, `/pricing`,
 `/dashboard/positions`, `/dashboard/funds`, `/dashboard/apps`, and
 `/dashboard/profile`.
 
-The repository currently has both `middleware.ts` and `proxy.ts`. Their
-coexistence blocks the production build and must be resolved before routing
-behavior is treated as stable. The dashboard also has a parent and nested
-layout that appear to compose overlapping terminal shells.
+Next.js 16 routing uses the root `proxy.ts` convention. The proxy performs
+lightweight redirects based on session-cookie presence; signature and expiry
+verification remain part of Phase 2. All dashboard routes use the single
+terminal shell in `app/(dashboard)/layout.tsx`.
 
 ## Rendering
 
@@ -113,10 +113,11 @@ separate user Accounts.
 
 ## Authentication
 
-The current flow stores a JWT in an HTTP-only `yorai_session` cookie. The route
-guards check cookie presence but do not verify the JWT signature, expiry, or
-claims. The action code also contains a fallback JWT secret. This is Partial
-and is not a sufficient authorization boundary.
+The current flow stores a JWT in an HTTP-only `yorai_session` cookie. The
+`proxy.ts` redirect checks only whether that cookie is present; it does not
+verify the JWT signature, expiry, or claims. The action code also contains a
+fallback JWT secret. This is Partial and is not a sufficient authorization
+boundary.
 
 ## Authorization
 
@@ -221,7 +222,7 @@ microservices as a prerequisite for the MVP.
 
 ## Migration Path
 
-1. Resolve the `middleware.ts` and `proxy.ts` conflict and consolidate the
+1. **Complete:** adopt Next.js 16 `proxy.ts` routing and consolidate the
    dashboard shell.
 2. Centralize JWT verification, require an explicit secret, and resolve the
    authenticated User and Account.

@@ -1,25 +1,24 @@
-require("dotenv").config({ path: ".env.local" });
-
-const readline = require("readline");
-
-const url = process.env.MONGODB_URI;
-
-if (!url) {
-  throw new Error("MONGODB_URI is not configured in .env.local");
-}
-
-const rl = readline.createInterface({
-  input: process.stdin,
-  output: process.stdout,
-});
-
-function ask(question) {
-  return new Promise((resolve) => {
-    rl.question(question, resolve);
-  });
-}
-
 async function main() {
+  const dotenv = await import("dotenv");
+  dotenv.config({ path: ".env.local" });
+
+  const url = process.env.MONGODB_URI;
+
+  if (!url) {
+    throw new Error("MONGODB_URI is not configured in .env.local");
+  }
+
+  const readline = await import("node:readline");
+  const rl = readline.createInterface({
+    input: process.stdin,
+    output: process.stdout,
+  });
+
+  const ask = (question) =>
+    new Promise((resolve) => {
+      rl.question(question, resolve);
+    });
+
   const { MongoClient } = await import("mongodb");
 
   const client = new MongoClient(url);
@@ -40,7 +39,7 @@ async function main() {
 
     await client.connect();
 
-const db = client.db();
+    const db = client.db();
     console.log("\n🔍 Finding user...");
 
     const user = await db.collection("users").findOne({

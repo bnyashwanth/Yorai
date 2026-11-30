@@ -164,3 +164,17 @@ inference from the code and history, not an undocumented product decision.
    accounting before building personal intelligence.
 
 See [ROADMAP.md](ROADMAP.md) for the complete dependency-driven sequence.
+
+## Phase 1 Stabilization Update (2026-11-30)
+
+The audit above remains the repository's as-found snapshot. Phase 1 has since
+been completed:
+
+- Next.js 16 uses `proxy.ts` with lightweight cookie-presence redirects and a
+  matcher that skips framework assets, `favicon.ico`, and dotted static paths.
+- Dashboard routes now share one terminal shell; the nested dashboard layout
+  was removed.
+- The unused `BuyActionWindow.tsx` component was removed after confirming it
+  had no call sites. The active order modal continues to use
+  `placeOrderAction`.
+- Lint and production build pass. Full JWT verification remains in Phase 2.

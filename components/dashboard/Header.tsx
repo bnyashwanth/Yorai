@@ -92,7 +92,7 @@ export default function DashboardPage() {
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
           </svg>
           <p className="text-[#9b9b9b] text-[15px] max-w-md leading-relaxed mb-8">
-            You don't have any stocks in your DEMAT yet. Get started with absolutely free equity investments.
+            You don&apos;t have any stocks in your DEMAT yet. Get started with absolutely free equity investments.
           </p>
           <button className="bg-[#387ed1] hover:bg-[#2d66a9] text-white px-8 py-2.5 rounded font-medium text-[15px] transition-colors">
             Start investing

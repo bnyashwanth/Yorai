@@ -37,6 +37,7 @@ Discover -> Research -> Decide -> Execute -> Monitor -> Review -> Learn
 | Signup and login | Partial | Server Actions, bcrypt hashes, JWT cookie; verification is incomplete. |
 | Logout | Present | Server Action clears the session cookie. |
 | Dashboard routes | Partial | Overview, Orders, Holdings, Positions, Funds, Apps, Profile. |
+| Dashboard shell | Present | Dashboard routes share one terminal layout with navigation and Watchlist. |
 | Orders | Partial | Orders can be displayed and a simulated action can create them. |
 | Positions | Partial | A trade action mutates Positions, without ownership or full validation. |
 | Holdings | Partial | Seeded Holdings are displayed but are not updated by new Orders. |
@@ -58,10 +59,7 @@ Discover -> Research -> Decide -> Execute -> Monitor -> Review -> Learn
 
 | Feature | Status | Reason |
 | --- | --- | --- |
-| Production build | Broken | Both `middleware.ts` and `proxy.ts` are present. |
-| Legacy order API path | Broken | `BuyActionWindow.tsx` calls `/api/orders`, but no route handler exists. |
 | Multi-user trading data | Broken | Fund, Order, Position, and Holding data is global. |
-| Dashboard composition | Broken | Parent and nested layouts can duplicate terminal UI. |
 
 ## Missing Features
 

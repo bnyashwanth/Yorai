@@ -43,6 +43,8 @@ quality-check results are documented.
 
 **Goal:** Make the current application structurally coherent.
 
+**Status:** Complete (2026-11-30).
+
 - Choose one supported route-guard convention.
 - Consolidate the overlapping dashboard layouts.
 - Remove or reconnect the legacy `/api/orders` consumer after checking

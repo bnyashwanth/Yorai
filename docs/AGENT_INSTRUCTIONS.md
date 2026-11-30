@@ -40,10 +40,11 @@ Security
   -> AI
 ```
 
-The current first mission is to resolve the route-guard conflict, consolidate
-dashboard layouts, make build and lint pass, verify sessions, remove the JWT
-fallback secret, establish Account ownership, scope trading data, and add
-tests.
+Phase 1 Stabilize completed on 2026-11-30: routing uses the Next.js 16
+`proxy.ts` convention, the dashboard shell is consolidated, the unused legacy
+order window is removed, and lint/build pass. The next mission is to verify
+sessions, remove the JWT fallback secret, establish Account ownership, scope
+trading data, and add tests.
 
 ## Authentication and Authorization
 
