@@ -76,6 +76,7 @@ function quoteForInstrument(instrument: MarketDataInstrument, now: Date): Quote 
     exchange: instrument.exchange,
     type: instrument.type,
     currency: instrument.currency,
+    lastPrice: price,
     price,
     previousClose,
     change,

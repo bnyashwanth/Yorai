@@ -39,13 +39,13 @@ Discover -> Research -> Decide -> Execute -> Monitor -> Review -> Learn
 | Dashboard routes | Partial | Overview, Orders, Holdings, Positions, Funds, Apps, Profile. |
 | Dashboard shell | Present | Dashboard routes share one terminal layout with navigation and Watchlist. |
 | Account ownership | Partial | Dashboard reads and trade writes are scoped to the authenticated `accountId`; existing records need a backfill. |
-| Orders | Partial | Account-scoped Orders can be displayed and a simulated action can create them. |
-| Positions | Partial | The trade action mutates Account-scoped Positions; Phase 4 accounting work remains. |
-| Holdings | Partial | Account-scoped seeded Holdings are displayed but are not updated by new Orders. |
-| Funds | Partial | Signup provisions a Fund and reads/mutations are scoped to the active Account. |
+| Orders | Partial | Server-priced MARKET/LIMIT Orders, cancellation, modification, rejection, and fill handling are account-scoped; dashboard lifecycle controls remain pending. |
+| Positions | Partial | MIS fills update Account-scoped Position target and legacy fields; the dashboard still reads legacy fields. |
+| Holdings | Partial | CNC fills update Account-scoped Holding target and legacy fields; legacy records still need backfill. |
+| Funds | Partial | Deposit, withdrawal, hold, release, fill, and P&L updates are account-scoped; Funds page controls remain unwired. |
 | Instrument catalog | Present | Shared 18-equity and two-index catalog is ensured in MongoDB without overwriting existing entries. |
 | Market Data API | Present (Simulated) | Authenticated Instrument search, quote, OHLC, and five-level market-depth routes use a replaceable server provider. |
-| Execution and Ledger schemas | Partial | Account-owned models and indexes exist; the trade action does not write them yet. |
+| Execution and Ledger | Present (Simulated) | Immediate fills create Executions; signed append-only Ledger Entries record cash and realized P&L. |
 | Charts | Partial | Holdings chart uses Chart.js; historical Market Data is absent. |
 | Support | Partial | UI exists; ticket persistence is not confirmed. |
 
@@ -55,7 +55,7 @@ Discover -> Research -> Decide -> Execute -> Monitor -> Review -> Learn
 | --- | --- | --- |
 | Watchlist prices | Simulated | The existing UI still uses browser-side random drift; server simulator API is available but not wired into the UI. |
 | Indices | Simulated | The server API simulates `NIFTY 50` and `SENSEX`; current dashboard values remain local until the Phase 5 UI wiring. |
-| Order fills | Simulated | Orders are marked completed without an Execution layer. |
+| Order fills | Simulated | Marketable Orders fill at deterministic server quotes; resting LIMIT Orders hold funds or reserve shares until modified or cancelled. There is no background matching loop or exchange. |
 | Portfolio history | Simulated | Seed data is not a complete accounting history. |
 | Profile data | Present | Profile shows the authenticated User and active Account details. |
 
@@ -64,18 +64,19 @@ Discover -> Research -> Decide -> Execute -> Monitor -> Review -> Learn
 | Feature | Status | Reason |
 | --- | --- | --- |
 | Legacy portfolio visibility | Partial | Existing Order, Position, and Holding documents without `accountId` need a deliberate backfill. |
+| Legacy Fund reconciliation | Partial | Existing Funds with no opening Ledger Entry need a one-time append-only opening adjustment before full historical reconciliation. |
 
 ## Missing Features
 
 - One-time backfill of legacy trading records to an Account.
 - Instrument search UI and Watchlist persistence/wiring.
-- Execution and fill engine that writes the new Execution model.
-- Ledger Entries and atomic portfolio accounting writers.
-- Order cancellation, modification, and complete lifecycle handling.
+- Dashboard controls for Order cancellation/modification and Execution details.
+- Funds page controls for the deposit and withdrawal Server Actions.
+- Dashboard portfolio reads derived from target fields and Executions.
 - Realtime/exchange Market Data; the current quote, OHLC, and depth API is simulated.
 - Consistent Holdings, Positions, Funds, and P&L derived from Executions.
-- Functional notifications, support tickets, and Funds actions.
-- Automated authentication, authorization, execution, and accounting coverage.
+- Functional notifications and support tickets.
+- Database-backed integration coverage for transaction and lifecycle flows.
 
 ## MVP
 

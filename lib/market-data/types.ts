@@ -28,6 +28,8 @@ export type Quote = {
   exchange: InstrumentExchange;
   type: InstrumentType;
   currency: string;
+  lastPrice: number;
+  /** Kept as an alias for existing Market Data consumers. */
   price: number;
   previousClose: number;
   change: number;

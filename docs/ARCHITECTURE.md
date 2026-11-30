@@ -32,10 +32,10 @@ Next.js App Router
 Mongoose -> MongoDB
 ```
 
-There is no general REST API layer, broker integration, external Market Data
-provider, WebSocket server, Execution service, or background job system.
-Authenticated Market Data route handlers and a deterministic server-side
-simulator provide the internal Market Data boundary.
+There is no broker integration, external Market Data provider, WebSocket server,
+or background job system. Authenticated Market Data handlers and a
+deterministic server simulator provide pricing; `lib/trading/` owns simulated
+Order execution and accounting.
 
 ## Technology Stack
 
@@ -59,6 +59,7 @@ app/
   (dashboard)/              Dashboard routes and layouts
   api/market/               Authenticated Market Data endpoints
   actions/                  Authentication and trade Server Actions
+lib/trading/                Validation, accounting, Funds, Orders, transactions
 components/                 Shared marketing and dashboard UI
 features/                   Incomplete watchlist feature pieces
 lib/market-data/            Catalog, deterministic simulator, API DTOs
@@ -105,11 +106,12 @@ JWTs, and sets the HTTP-only `yorai_session` cookie. `lib/auth/session.ts`
 verifies the token, resolves the User, and requires an active Account before
 protected data access.
 
-`app/actions/trade.ts` contains `placeOrderAction`. It resolves the active
-Account before reading or writing Fund, Order, or Position records and
-revalidates dashboard paths. Pricing and accounting remain simulated and
-incomplete: the action still uses client-provided prices, marks Orders
-completed immediately, and does not create an Execution or Ledger Entry.
+`app/actions/trade.ts` exposes `placeOrderAction`, `cancelOrderAction`, and
+`modifyOrderAction`; each resolves the active Account and delegates to
+`lib/trading/order-service.ts`. `app/actions/funds.ts` exposes deposit and
+withdrawal actions backed by `lib/trading/fund-service.ts`. Actions ignore
+client prices, return safe typed responses, and revalidate affected dashboard
+routes. Funds actions exist but the Funds page controls are not wired to them.
 
 ## Database Layer
 
@@ -117,9 +119,10 @@ The current model set includes `User`, `Account`, `Instrument`, `Fund`,
 `Order`, `Execution`, `Position`, `Holding`, `LedgerEntry`, and `Watchlist`.
 The simulator inserts missing default Instruments without overwriting
 existing catalog entries. Fund, Order, Position, Holding, Execution,
-LedgerEntry, and Watchlist schemas carry Account ownership. The execution and
-accounting models are not yet written by the trade action. Legacy records
-still need an explicit backfill before they appear under Account-scoped reads.
+LedgerEntry, and Watchlist schemas carry Account ownership. The trading
+service writes Executions, append-only Ledger Entries, Funds, and the matching
+Holding or Position together in a MongoDB transaction where supported. Legacy
+portfolio records still need Account and Instrument backfills.
 
 ## Authentication
 
@@ -138,22 +141,24 @@ documents without `accountId` remain inaccessible until migrated.
 
 ## Trading Flow
 
-The current flow is:
+The current server flow is:
 
 ```text
 Watchlist symbol
   -> Zustand modal state
   -> Order modal form
-  -> placeOrderAction
-  -> Account-scoped Fund mutation
-  -> Order create
-  -> Position mutation
+  -> placeOrderAction (legacy input is normalized; client price is ignored)
+  -> active Instrument and deterministic server quote
+  -> validated MARKET/LIMIT Order
+  -> Execution + signed Ledger Entries + Fund + Holding/Position
   -> path revalidation
 ```
 
-Orders are marked completed immediately. There is no separate Execution,
-matching process, cancellation flow, modification flow, atomic accounting, or
-server-authoritative quote lookup. Holdings are not updated by new orders.
+Marketable Orders fill immediately at the current simulated quote. Nonmarketable
+LIMIT buys hold cash and nonmarketable LIMIT sells reserve inventory. Open
+Orders can be cancelled or modified by account-scoped actions. This is a
+simulated execution engine; it has no exchange order queue or background
+matching loop. The dashboard still lacks Order lifecycle controls.
 
 ## Market Data
 
@@ -180,9 +185,9 @@ ownership, update delivery, cleanup, reconnection, and error behavior.
 
 ## Portfolio
 
-Current Holdings are seeded and read-only from the trade action. Positions and
-Funds are mutated separately from Orders, so the dashboard can become
-inconsistent. The target portfolio flow is:
+The trading service updates legacy dashboard fields and target fields on
+Holdings and Positions. The dashboard still reads its legacy fields and does
+not yet derive portfolio views from Executions. The target portfolio flow is:
 
 ```text
 Order -> Execution -> Ledger Entry -> Funds -> Position/Holding -> Analytics
@@ -253,7 +258,29 @@ microservices as a prerequisite for the MVP.
 4. **Phase 4 Part 1 complete:** add Instrument, Execution, Ledger Entry, and
    Watchlist schemas; backward-compatible target fields and indexes; and the
    deterministic Market Data provider and authenticated API.
-5. **Phase 4 Part 2 pending:** write Orders, Executions, Ledger Entries, Funds,
-   Positions, and Holdings as one consistent server-authoritative operation.
-6. Complete terminal workflows, then add Journal, Analytics, Command Center,
-   and AI capabilities.
+5. **Phase 4 Part 2 complete:** validate server-side Orders, price from the
+   deterministic simulator, and write Executions, signed Ledger Entries,
+   Funds, Positions, and Holdings in one transaction where supported.
+6. **Phase 5 pending:** wire Watchlist, Funds, Order lifecycle, and portfolio
+   views to the server services and authoritative models.
+7. Backfill legacy Account-owned portfolio records before switching readers.
+8. Add Journal, Analytics, Command Center, and AI capabilities after the
+   trading data is trustworthy.
+
+## Trading Accounting
+
+All cash values use INR rounded to paise. Ledger amounts are signed: deposits
+and order releases are positive; withdrawals, order holds, buy debits, and
+fees are negative; sell credits are positive; adjustments retain their sign.
+`REALIZED_PNL` records `(fillPrice - averageCost) * quantity` but is excluded
+from cash reconciliation because sale proceeds and fees already settle cash.
+`availableCash` reconciles to the sum of cash-impacting entries;
+`usedMargin` reconciles to the negated sum of `ORDER_HOLD` and
+`ORDER_RELEASE` entries.
+Simulated fees use brokerage at 0.03% capped at ₹20 plus a 0.01% statutory
+estimate, rounded to paise.
+
+Financial writes use MongoDB transactions. A standalone MongoDB server is
+allowed to use a warned non-atomic fallback only in development and test;
+production throws if transactions are unsupported. The development fallback
+is intended for local iteration, not production accounting guarantees.

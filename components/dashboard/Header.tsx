@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function DashboardPage() {
   return (
-    <div className="max-w-[1000px] w-full pt-0 pl-10 pr-10">
+    <div className="max-w-250 w-full pt-0 pl-10 pr-10">
       
       {/* Sub Navigation */}
       <div className="flex gap-8 border-b border-[#eee] mb-8">
@@ -45,7 +45,7 @@ export default function DashboardPage() {
                 <span className="text-[#444]">0</span>
               </div>
               <Link href="#" className="text-[#387ed1] hover:text-[#2d66a9] flex items-center gap-1.5 mt-2 transition-colors">
-                <div className="w-[5px] h-[5px] rounded-full border border-[#387ed1]"></div>
+                <div className="w-1.25 h-1.25 rounded-full border border-[#387ed1]"></div>
                 View statement
               </Link>
             </div>
@@ -75,7 +75,7 @@ export default function DashboardPage() {
                 <span className="text-[#444]">0</span>
               </div>
               <Link href="#" className="text-[#387ed1] hover:text-[#2d66a9] flex items-center gap-1.5 mt-2 transition-colors">
-                <div className="w-[5px] h-[5px] rounded-full border border-[#387ed1]"></div>
+                <div className="w-1.25 h-1.25 rounded-full border border-[#387ed1]"></div>
                 View statement
               </Link>
             </div>
@@ -100,7 +100,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Referral Card */}
-        <div className="w-[280px] bg-[#fafafa] border border-[#f0f0f0] rounded overflow-hidden p-6 relative ml-12">
+        <div className="w-70 bg-[#fafafa] border border-[#f0f0f0] rounded overflow-hidden p-6 relative ml-12">
           {/* Faint dotted border styling matching the screenshot card */}
           <div className="absolute inset-0 border-[1.5px] border-dashed border-[#e8e8e8] m-1 rounded-sm pointer-events-none"></div>
           

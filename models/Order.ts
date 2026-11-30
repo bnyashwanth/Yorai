@@ -52,6 +52,12 @@ const OrderSchema = new Schema(
       min: 0,
     },
 
+    reservedAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
     orderType: {
       type: String,
       enum: ["MARKET", "LIMIT", "STOP", "STOP_LIMIT"],

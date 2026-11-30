@@ -5,7 +5,10 @@ import { Types } from "mongoose";
 import { connectToDatabase } from "@/lib/mongodb";
 import Account from "@/models/Account";
 import Fund from "@/models/Fund";
+import LedgerEntry from "@/models/LedgerEntry";
 import User from "@/models/User";
+import { buildLedgerEntry } from "@/lib/trading/accounting";
+import { runInTransaction } from "@/lib/trading/transaction";
 import {
   verifySessionToken,
   type SessionClaims,
@@ -88,14 +91,33 @@ async function ensureFundForAccount(
     return legacyFund;
   }
 
-  return Fund.create({
-    userId,
-    accountId,
-    availableMargin: STARTING_PAPER_CASH,
-    usedMargin: 0,
-    availableCash: STARTING_PAPER_CASH,
-    openingBalance: STARTING_PAPER_CASH,
-    payin: 0,
+  return runInTransaction(async (session) => {
+    const [fund] = await Fund.create(
+      [
+        {
+          userId,
+          accountId,
+          availableMargin: STARTING_PAPER_CASH,
+          usedMargin: 0,
+          availableCash: STARTING_PAPER_CASH,
+          openingBalance: STARTING_PAPER_CASH,
+          payin: 0,
+        },
+      ],
+      session ? { session } : {}
+    );
+
+    const openingEntry = buildLedgerEntry({
+      accountId,
+      type: "DEPOSIT",
+      amount: STARTING_PAPER_CASH,
+      currency: "INR",
+      referenceType: "FUND",
+      referenceId: fund._id,
+      description: "Initial simulated account cash",
+    });
+    await LedgerEntry.create([openingEntry], session ? { session } : {});
+    return fund;
   });
 }
 

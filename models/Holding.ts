@@ -86,6 +86,11 @@ const HoldingSchema = new Schema(
       type: String,
       required: true,
     },
+
+    isLoss: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true }
 );

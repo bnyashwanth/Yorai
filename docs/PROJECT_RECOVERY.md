@@ -217,5 +217,31 @@ been completed:
   and market depth. Unauthenticated calls receive JSON `401`; invalid
   parameters return `400`; unknown or halted symbols return `404`.
 - Development seed setup now ensures the shared Instrument catalog. Watchlist
-  UI wiring and the authoritative Order/Execution/Ledger/Fund/Position/Holding
-  transaction are deferred to Phase 5 and Phase 4 Part 2, respectively.
+  UI wiring remains deferred to Phase 5. The server-authoritative accounting
+  transaction is implemented in the Phase 4 Part 2 update below.
+
+## Phase 4 Part 2 Update (2026-12-01)
+
+- Added pure trading domain modules for paise rounding, tick validation,
+  deterministic simulated fees, input validation, weighted average cost,
+  realized P&L, signed Ledger construction, and cash/used-margin reconciliation.
+- Added a server-only transaction helper. Replica-set deployments use
+  Mongoose transactions. Standalone development/test MongoDB logs one warning
+  and retries the operation without a session; production fails closed when
+  transactions are unsupported.
+- Replaced client-priced order mutation with an Account-scoped Order service
+  using active EQUITY Instruments and deterministic server quotes. Marketable
+  MARKET/LIMIT Orders fill immediately; resting LIMIT buys hold cash and
+  resting LIMIT sells reserve inventory.
+- Immediate fills append Execution and Ledger records and update the Fund and
+  either CNC Holding or MIS Position. Order cancellation releases the exact
+  cash or inventory reservation; modification can adjust reservations or
+  execute a now-marketable LIMIT Order.
+- Added Account-scoped deposit and withdrawal services and Server Actions.
+  New simulated accounts now receive an opening DEPOSIT Ledger Entry matching
+  their initial paper cash.
+- The Funds and Order actions are not yet wired to dashboard controls. The
+  dashboard still reads legacy fields; Phase 5 must connect these workflows
+  and switch portfolio reporting to the target fields. Existing local Fund
+  balances without Ledger history and legacy portfolio rows need a deliberate
+  append-only/account ownership backfill before full historical reconciliation.

@@ -1,227 +1,106 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { connectToDatabase } from "@/lib/mongodb";
-import Order from "@/models/Order";
-import Fund from "@/models/Fund";
-import Position from "@/models/Position";
 import {
   AuthenticationError,
+  AuthenticationServiceError,
   requireAuthenticatedAccount,
 } from "@/lib/auth/session";
+import {
+  cancelOrder,
+  modifyOrder,
+  placeOrder,
+  TradingServiceError,
+  type OrderServiceResult,
+} from "@/lib/trading/order-service";
+import { TradingValidationError } from "@/lib/trading/validation";
 
-export async function placeOrderAction(formData: {
-  symbol: string;
-  qty: number;
-  price: number;
-  mode: "BUY" | "SELL";
-}) {
-  let authenticatedAccount;
+export type TradeActionResponse = {
+  success: boolean;
+  order?: OrderServiceResult["order"];
+  execution?: OrderServiceResult["execution"];
+  error?: string;
+};
 
+function rawRecord(value: unknown): Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+function actionError(error: unknown, fallback: string): TradeActionResponse {
+  if (error instanceof AuthenticationError) {
+    return { success: false, error: "Please sign in with an active account to continue." };
+  }
+  if (error instanceof AuthenticationServiceError) {
+    return { success: false, error: "Unable to verify your account right now." };
+  }
+  if (error instanceof TradingValidationError || error instanceof TradingServiceError) {
+    return { success: false, error: error.message };
+  }
+
+  console.error("Trading action failed.");
+  return { success: false, error: fallback };
+}
+
+function revalidateTradingPages(includeHoldings = true): void {
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/orders");
+  if (includeHoldings) revalidatePath("/dashboard/holdings");
+  revalidatePath("/dashboard/positions");
+  revalidatePath("/dashboard/funds");
+}
+
+function normalizeLegacyOrderInput(value: unknown): Record<string, unknown> {
+  const raw = rawRecord(value);
+  return {
+    symbol: raw.symbol,
+    instrumentId: raw.instrumentId,
+    side: raw.side ?? raw.mode,
+    quantity: raw.quantity ?? raw.qty,
+    orderType: raw.orderType ?? "MARKET",
+    limitPrice: raw.limitPrice,
+    product: raw.product ?? "MIS",
+    exchange: raw.exchange,
+    // Client `price` is deliberately excluded. The service obtains its own quote.
+  };
+}
+
+export async function placeOrderAction(formData: unknown): Promise<TradeActionResponse> {
   try {
-    authenticatedAccount = await requireAuthenticatedAccount();
+    const { accountId } = await requireAuthenticatedAccount();
+    const result = await placeOrder(accountId, normalizeLegacyOrderInput(formData));
+    revalidateTradingPages();
+    return result;
   } catch (error) {
-    if (error instanceof AuthenticationError) {
-      return { error: "Please sign in with an active account to place orders." };
-    }
-
-    return { error: "Unable to verify your account right now." };
+    return actionError(error, "Unable to place this order right now.");
   }
+}
 
-  const { userId, accountId } = authenticatedAccount;
-
-  const symbol =
-    typeof formData.symbol === "string" ? formData.symbol.trim().toUpperCase() : "";
-  const qty = Number(formData.qty);
-  const price = Number(formData.price);
-  const mode = formData.mode;
-
-  if (!symbol) {
-    return { error: "Trading symbol is required." };
-  }
-
-  if (mode !== "BUY" && mode !== "SELL") {
-    return { error: "Choose a valid order side." };
-  }
-
-  if (!Number.isFinite(qty) || qty <= 0) {
-    return { error: "Quantity must be greater than zero." };
-  }
-
-  if (!Number.isInteger(qty)) {
-    return { error: "Quantity must be a whole number." };
-  }
-
-  if (!Number.isFinite(price) || price <= 0) {
-    return { error: "Price must be greater than zero." };
-  }
-
-  const totalCost = qty * price;
-
+export async function cancelOrderAction(orderId: unknown): Promise<TradeActionResponse> {
   try {
-    await connectToDatabase();
+    const { accountId } = await requireAuthenticatedAccount();
+    const result = await cancelOrder(accountId, { orderId });
+    revalidateTradingPages();
+    return result;
+  } catch (error) {
+    return actionError(error, "Unable to cancel this order right now.");
+  }
+}
 
-    // Resolve financial state only within the authenticated Account.
-    const fund = await Fund.findOne({ accountId });
-
-    if (!fund) {
-      return { error: "Wallet infrastructure not initialized." };
-    }
-
-    // Find an existing position only within the authenticated Account.
-    const existingPosition = await Position.findOne({
+export async function modifyOrderAction(
+  orderId: unknown,
+  updates: unknown
+): Promise<TradeActionResponse> {
+  try {
+    const { accountId } = await requireAuthenticatedAccount();
+    const result = await modifyOrder(
       accountId,
-      name: symbol,
-    });
-
-    // 3. BUY validation
-    if (mode === "BUY") {
-      if (fund.availableMargin < totalCost) {
-        await Order.create({
-          userId,
-          accountId,
-          name: symbol,
-          qty,
-          price,
-          mode,
-          status: "REJECTED",
-        });
-
-        revalidatePath("/dashboard/orders");
-
-        return { error: "Insufficient margin available." };
-      }
-
-      // Reserve the required funds
-      fund.availableMargin -= totalCost;
-      fund.usedMargin += totalCost;
-
-      await fund.save();
-
-      // Update existing position
-      if (existingPosition) {
-        const totalQty = existingPosition.qty + qty;
-
-        const newAvg =
-          (existingPosition.avg * existingPosition.qty + totalCost) /
-          totalQty;
-
-        existingPosition.qty = totalQty;
-        existingPosition.avg = newAvg;
-        existingPosition.price = price;
-
-        await existingPosition.save();
-      } else {
-        // Create new position
-        await Position.create({
-          userId,
-          accountId,
-          product: "MIS",
-          name: symbol,
-          qty,
-          avg: price,
-          price,
-          net: "0.00%",
-          day: "0.00%",
-          isLoss: false,
-        });
-      }
-
-      // Record successful BUY order
-      await Order.create({
-        userId,
-        accountId,
-        name: symbol,
-        qty,
-        price,
-        mode,
-        status: "COMPLETED",
-      });
-    }
-
-    // 4. SELL validation
-    if (mode === "SELL") {
-      // User doesn't own this instrument
-      if (!existingPosition) {
-        await Order.create({
-          userId,
-          accountId,
-          name: symbol,
-          qty,
-          price,
-          mode,
-          status: "REJECTED",
-        });
-
-        revalidatePath("/dashboard/orders");
-
-        return {
-          error: `You don't have any ${symbol} position to sell.`,
-        };
-      }
-
-      // User doesn't own enough quantity
-      if (qty > existingPosition.qty) {
-        await Order.create({
-          userId,
-          accountId,
-          name: symbol,
-          qty,
-          price,
-          mode,
-          status: "REJECTED",
-        });
-
-        revalidatePath("/dashboard/orders");
-
-        return {
-          error: `Insufficient ${symbol} quantity. You own ${existingPosition.qty}.`,
-        };
-      }
-
-      // Update user's funds
-      fund.availableMargin += totalCost;
-      fund.usedMargin = Math.max(0, fund.usedMargin - totalCost);
-
-      await fund.save();
-
-      // Reduce position quantity
-      existingPosition.qty -= qty;
-      existingPosition.price = price;
-
-      if (existingPosition.qty === 0) {
-        await Position.deleteOne({
-          _id: existingPosition._id,
-          accountId,
-        });
-      } else {
-        await existingPosition.save();
-      }
-
-      // Record successful SELL order
-      await Order.create({
-        userId,
-        accountId,
-        name: symbol,
-        qty,
-        price,
-        mode,
-        status: "COMPLETED",
-      });
-    }
-
-    // 5. Refresh affected dashboard pages
-    revalidatePath("/dashboard");
-    revalidatePath("/dashboard/orders");
-    revalidatePath("/dashboard/positions");
-    revalidatePath("/dashboard/funds");
-
-    return { success: true };
+      typeof orderId === "string" ? orderId : "",
+      rawRecord(updates)
+    );
+    revalidateTradingPages();
+    return result;
   } catch (error) {
-    console.error("Order Execution Failure:", error);
-
-    return {
-      error: "Internal execution system failure.",
-    };
+    return actionError(error, "Unable to modify this order right now.");
   }
 }

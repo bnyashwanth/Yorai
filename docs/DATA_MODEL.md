@@ -19,11 +19,11 @@ The repository currently contains these Mongoose models:
 | Account | `userId`, `name`, `type`, `baseCurrency`, `status`, timestamps. Signup creates an active simulated Account. | Present |
 | Instrument | Platform catalog with unique symbol, exchange/type, currency, base price, tick/lot sizes, and status. | Present |
 | Fund | `accountId`, legacy `userId`, cash/margin balances, `payout`, `realizedPnL`, `charges`, timestamps. Reads are Account-scoped. | Partial |
-| Order | Legacy fields remain; target Instrument, symbol, side, quantity/fill, reserved quantity, order type, execution price, rejection, and submission fields are available. | Partial |
-| Execution | Account-owned fill record with Order/Instrument references, symbol, side, quantity, price, fees, source, and execution time. | Schema present; engine pending |
-| Position | Legacy fields remain; target Instrument, symbol, quantity, reserved quantity, average price, P&L, and last price fields are available. | Partial |
-| Holding | Legacy fields remain; target Instrument, symbol, quantity, average cost, current price, market value, and P&L fields are available. | Partial |
-| LedgerEntry | Account-owned signed financial event with polymorphic reference and immutable creation time. | Schema present; writers pending |
+| Order | Legacy fields remain; target Instrument, symbol, side, quantity/fill, reserved quantity/amount, order type, execution price, rejection, and submission fields are written by the trading service. | Present; dashboard lifecycle controls pending |
+| Execution | Account-owned simulated fill record with Order/Instrument references, symbol, side, quantity, price, fees, source, and execution time. | Present; simulated |
+| Position | Legacy fields remain and are synchronized with target Instrument, symbol, quantity, reservation, average price, P&L, and last price fields by MIS fills. | Present; dashboard still reads legacy fields |
+| Holding | Legacy fields remain and are synchronized with target Instrument, symbol, quantity, reservation, average cost, current price, market value, and P&L fields by CNC fills. | Present; dashboard still reads legacy fields |
+| LedgerEntry | Account-owned signed financial event with polymorphic reference, immutable creation time, and append-only writers. | Present |
 | Watchlist | One Account-owned list of Instrument references. | Present |
 
 New Account-owned trading records require `accountId`; the legacy `userId`
@@ -129,6 +129,7 @@ Order
   quantity
   filledQuantity
   reservedQuantity
+  reservedAmount
   orderType: MARKET | LIMIT | STOP | STOP_LIMIT
   limitPrice
   triggerPrice
@@ -168,9 +169,9 @@ Execution
 Average execution price must be derived from Executions, not accepted from the
 browser.
 
-The `Execution` schema is implemented, but the current trade action does not
-create Execution records. Its indexes support Account/Order lookup and
-chronological Account history.
+The trading service writes an Execution for each immediate simulated fill.
+An open LIMIT Order has no Execution until a modification crosses the current
+server quote. There is no background matcher or exchange connection.
 
 ## Position and Holding
 
@@ -190,9 +191,9 @@ Holding
 Both are derived from Executions and must not become unrelated sources of
 truth for the same quantity.
 
-The existing dashboard continues to read legacy fields while the target
-fields and partial unique Instrument indexes are introduced. The current trade
-action has not switched to these target fields.
+The trading service writes both target fields and legacy display fields while
+the dashboard continues to read the legacy fields. CNC Orders update Holdings;
+MIS Orders update Positions. Sells can use only unreserved quantity.
 
 ## Fund and Ledger Entry
 
@@ -214,8 +215,26 @@ Possible Ledger Entry types include `DEPOSIT`, `WITHDRAWAL`, `ORDER_HOLD`,
 `ADJUSTMENT`.
 
 `LedgerEntry` is append-only at the Mongoose model boundary and has an
-immutable `createdAt`. The accounting engine and Ledger writers remain pending
-Phase 4 Part 2.
+immutable `createdAt`. New simulated accounts receive an opening DEPOSIT
+entry matching their initial paper cash. Trading and Funds services append
+entries with these signed amounts:
+
+| Type | Signed amount | Counts toward available cash |
+| --- | --- | --- |
+| `DEPOSIT` | `+amount` | Yes |
+| `WITHDRAWAL` | `-amount` | Yes |
+| `ORDER_HOLD` | `-reservedAmount` | Yes |
+| `ORDER_RELEASE` | `+releasedAmount` | Yes |
+| `TRADE_DEBIT` | `-buyNotional` | Yes |
+| `TRADE_CREDIT` | `+sellNotional` | Yes |
+| `FEE` | `-fees` | Yes |
+| `ADJUSTMENT` | signed | Yes |
+| `REALIZED_PNL` | `(fillPrice - averageCost) * quantity` | No |
+
+The reconciliation formulas are `Fund.availableCash = sum(cash-impacting
+LedgerEntry.amount)` and `Fund.usedMargin = -sum(ORDER_HOLD.amount +
+ORDER_RELEASE.amount)`. Realized P&L is an audit event and is not added to cash a
+second time.
 
 ## Watchlist
 
@@ -288,11 +307,13 @@ or another explicit consistency strategy supported by the deployment.
    Watchlist schemas.
 3. **Part 1 complete:** establish the deterministic server Market Data
    provider and authenticated read-only API routes.
-4. **Part 2 pending:** define legal Order transitions and write Execution,
-   LedgerEntry, Fund, Position, and Holding changes consistently.
-5. Backfill existing Account-owned rows and add Instrument references before
-   switching legacy readers and writers.
-6. Add personal intelligence entities after the trading foundation is stable.
+4. **Part 2 complete:** validate and execute simulated MARKET/LIMIT Orders;
+   append Executions and signed Ledger events; update Funds and inventory;
+   support scoped cancellation and modification; and expose Funds actions.
+5. Backfill legacy Fund opening balances and Account-owned Order, Position,
+   and Holding rows before relying on complete historical reconciliation.
+6. Phase 5 must connect dashboard controls and views to these services and
+   target fields before adding personal intelligence entities.
 
 Do not perform a destructive migration until the development database and seed
 workflow are understood.

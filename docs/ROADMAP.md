@@ -86,23 +86,27 @@ documents still require an Account ownership backfill.
 
 **Goal:** Make simulated trading financially consistent.
 
-**Status:** Part 1 complete (2026-12-01); Part 2 pending.
+**Status:** Complete (2026-12-01). Part 1 established the trading models and
+simulated Market Data boundary; Part 2 added server-authoritative execution,
+accounting, Funds actions, and Order lifecycle services.
 
 - **Part 1 complete:** define the Instrument catalog, Execution and Ledger
   Entry schemas, backward-compatible Order/Position/Holding/Fund fields, and
   Account Watchlist schema.
 - **Part 1 complete:** provide deterministic server Market Data and
   authenticated read-only Instrument, quote, OHLC, and depth API routes.
-- **Part 2 pending:** define legal Order state transitions and the accounting
-  consistency strategy.
-- Start with validated MARKET and LIMIT Orders.
-- Route order pricing through the deterministic simulator.
-- Apply Execution, Funds, Position, Holding, and Ledger Entry changes as one
-  logical accounting operation.
-- Reject invalid sells and insufficient funds.
+- **Part 2 complete:** validate MARKET and LIMIT Orders on the server and
+  price them from the deterministic simulator.
+- **Part 2 complete:** apply Execution, Funds, Position/Holding, and signed
+  Ledger Entry changes in one MongoDB transaction where supported.
+- **Part 2 complete:** reject invalid or underfunded Orders, reserve cash or
+  sell inventory for resting LIMIT Orders, and support scoped cancellation and
+  modification.
+- **Part 2 complete:** expose Account-scoped deposit and withdrawal actions.
 
 **Exit criteria:** An Order produces a traceable Execution and consistent
-Funds, Position or Holding, P&L, and Ledger state.
+Funds, Position or Holding, P&L, and Ledger state. Met for new server Orders;
+existing local Fund history and portfolio ownership still need backfills.
 
 ## Phase 5: Complete Trading Terminal
 
@@ -115,6 +119,7 @@ Funds, Position or Holding, P&L, and Ledger state.
 - Add open Order history, cancellation, modification, and Execution details.
 - Derive Holdings, Positions, Funds, exposure, and P&L from authoritative
   Account data.
+- Connect the Funds page to its deposit and withdrawal actions.
 
 **Exit criteria:** A user can search, watch, research, place an Order, receive
 an Execution, inspect Portfolio state, and manage eligible Orders.
