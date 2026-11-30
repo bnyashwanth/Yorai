@@ -22,6 +22,17 @@ export function roundMoney(amount: number): number {
   return fromPaise(toPaise(amount));
 }
 
+export function roundedMoneyDeltaPipeline(deltas: Record<string, number>) {
+  const $set = Object.fromEntries(
+    Object.entries(deltas).map(([field, delta]) => [
+      field,
+      { $round: [{ $add: [`$${field}`, delta] }, 2] },
+    ])
+  );
+
+  return [{ $set }];
+}
+
 export function isPriceAlignedToTick(price: number, tickSize: number): boolean {
   if (!Number.isFinite(price) || price <= 0 || !Number.isFinite(tickSize) || tickSize <= 0) {
     return false;

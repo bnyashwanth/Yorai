@@ -22,7 +22,7 @@ The repository currently contains these Mongoose models:
 | Order | Legacy fields remain; target Instrument, symbol, side, quantity/fill, reserved quantity/amount, order type, execution price, rejection, and submission fields are written by the trading service. | Present; dashboard includes lifecycle controls and executions |
 | Execution | Account-owned simulated fill record with Order/Instrument references, symbol, side, quantity, price, fees, source, and execution time. | Present; simulated |
 | Position | Legacy fields remain and are synchronized with target Instrument, symbol, quantity, reservation, average price, P&L, and last price fields by MIS fills. | Present; dashboard uses account-scoped valuations and Execution history |
-| Holding | Legacy fields remain and are synchronized with target Instrument, symbol, quantity, reservation, average cost, current price, market value, and P&L fields by CNC fills. | Present; dashboard uses account-scoped valuations |
+| Holding | Legacy fields remain and are synchronized with target Instrument, symbol, quantity, reserved quantity, average cost, current price, market value, and P&L fields by CNC fills. `reservedQuantity` defaults to zero. | Present; dashboard uses account-scoped valuations |
 | LedgerEntry | Account-owned signed financial event with polymorphic reference, immutable creation time, and append-only writers. | Present |
 | Watchlist | One Account-owned list of Instrument references. | Present |
 
@@ -184,7 +184,7 @@ Position
   realizedPnL, unrealizedPnL, lastPrice, openedAt, updatedAt
 
 Holding
-  _id, accountId, instrumentId, symbol, quantity, averageCost, currentPrice
+  _id, accountId, instrumentId, symbol, quantity, reservedQuantity, averageCost, currentPrice
   marketValue, realizedPnL, unrealizedPnL, updatedAt
 ```
 
@@ -301,6 +301,14 @@ Order
 
 Related financial writes should be one logical operation using a transaction
 or another explicit consistency strategy supported by the deployment.
+
+The test suite starts an isolated single-node `wiredTiger` replica set and
+exercises transaction commit and rollback. Integration coverage checks Account
+isolation, session-token rejection, cash and margin reconciliation,
+execution-derived inventory and P&L, sell reservations, order modification,
+and the Mongoose append-only Ledger hooks. Existing local documents without
+ownership or ledger baselines still require a deliberate migration; test
+setup never uses the configured developer database.
 
 ## Migration Order
 

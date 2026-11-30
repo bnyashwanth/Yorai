@@ -266,8 +266,30 @@ been completed:
 - Connected Funds controls to deposit/withdrawal actions and show the recent
   append-only Ledger plus reconciliation differences. Seeded new Funds now
   receive a matching opening DEPOSIT Ledger Entry.
-- Validation completed: `npm test`, `npm run lint`, and `npm run build` pass.
-  Database-backed integration coverage remains future work. Existing local
+- Validation at the initial Phase 5 checkpoint completed: `npm test`,
+  `npm run lint`, and `npm run build` passed. The later MVP Quality Gate update
+  below records database-backed coverage. Existing local
   portfolio documents without `accountId` and Funds without an opening Ledger
   Entry still require deliberate migrations; they are not automatically
   rewritten by these readers.
+
+## MVP Quality Gate Update (2026-12-01)
+
+- Added an isolated integration runner using `mongodb-memory-server-core` and
+  a MongoDB 7.0.14 single-node `wiredTiger` replica set. The runner injects its
+  temporary URI into the test process, runs suites serially, then stops the
+  replica set. It does not load `.env.local` or connect to a developer database.
+- `npm test` now passes 20 unit tests and 11 database-backed integration tests.
+  Coverage includes missing, forged, and expired sessions; explicit
+  `JWT_SECRET` enforcement; DB-backed User/Account resolution and opening
+  deposit; Account isolation; invalid and underfunded Orders; CNC/MIS fills;
+  holds, reservations, cancellation, modification; cash and margin
+  reconciliation; Ledger immutability; and transaction rollback.
+- Integration tests confirm that MongoDB replica-set transactions are used.
+  They also exposed and fixed a missing Holding `reservedQuantity` field and
+  paise rounding residue in repeated Fund deltas. Money updates now round
+  atomically in MongoDB update pipelines.
+- `README.md` now documents the current system, all ten Mongoose models,
+  environment setup, safe seed behavior, test commands, and planned phases.
+- The legacy Account ownership and opening-ledger backfills remain pending for
+  local MongoDB documents created before the Account model and Ledger flow.

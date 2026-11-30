@@ -19,7 +19,7 @@ import {
   calculateWeightedAverageCost,
   type LedgerEntryType,
 } from "./accounting.ts";
-import { calculateTradeFees, roundMoney } from "./money.ts";
+import { calculateTradeFees, roundMoney, roundedMoneyDeltaPipeline } from "./money.ts";
 import {
   TradingValidationError,
   validateCancelOrderInput,
@@ -330,14 +330,8 @@ async function debitCash(
 ): Promise<boolean> {
   const result = await Fund.updateOne(
     { accountId, availableCash: { $gte: amount }, availableMargin: { $gte: amount } },
-    {
-      $inc: {
-        availableCash: -amount,
-        availableMargin: -amount,
-        charges: fees,
-      },
-    },
-    transactionOptions(session)
+    roundedMoneyDeltaPipeline({ availableCash: -amount, availableMargin: -amount, charges: fees }),
+    { ...transactionOptions(session), updatePipeline: true }
   );
 
   return result.matchedCount === 1;
@@ -350,14 +344,8 @@ async function holdCash(
 ): Promise<boolean> {
   const result = await Fund.updateOne(
     { accountId, availableCash: { $gte: amount }, availableMargin: { $gte: amount } },
-    {
-      $inc: {
-        availableCash: -amount,
-        availableMargin: -amount,
-        usedMargin: amount,
-      },
-    },
-    transactionOptions(session)
+    roundedMoneyDeltaPipeline({ availableCash: -amount, availableMargin: -amount, usedMargin: amount }),
+    { ...transactionOptions(session), updatePipeline: true }
   );
 
   return result.matchedCount === 1;
@@ -370,14 +358,8 @@ async function releaseCash(
 ): Promise<boolean> {
   const result = await Fund.updateOne(
     { accountId, usedMargin: { $gte: amount } },
-    {
-      $inc: {
-        availableCash: amount,
-        availableMargin: amount,
-        usedMargin: -amount,
-      },
-    },
-    transactionOptions(session)
+    roundedMoneyDeltaPipeline({ availableCash: amount, availableMargin: amount, usedMargin: -amount }),
+    { ...transactionOptions(session), updatePipeline: true }
   );
 
   return result.matchedCount === 1;
@@ -393,15 +375,13 @@ async function creditSale(
   const netProceeds = roundMoney(proceeds - fees);
   const result = await Fund.updateOne(
     { accountId },
-    {
-      $inc: {
-        availableCash: netProceeds,
-        availableMargin: netProceeds,
-        realizedPnL,
-        charges: fees,
-      },
-    },
-    transactionOptions(session)
+    roundedMoneyDeltaPipeline({
+      availableCash: netProceeds,
+      availableMargin: netProceeds,
+      realizedPnL,
+      charges: fees,
+    }),
+    { ...transactionOptions(session), updatePipeline: true }
   );
 
   if (result.matchedCount !== 1) {

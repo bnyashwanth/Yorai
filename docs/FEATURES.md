@@ -47,6 +47,7 @@ Discover -> Research -> Decide -> Execute -> Monitor -> Review -> Learn
 | Instrument catalog | Present | Shared 18-equity and two-index catalog is ensured in MongoDB without overwriting existing entries. |
 | Market Data API | Present (Simulated) | Authenticated Instrument search, quote, OHLC, and five-level market-depth routes use a replaceable server provider. |
 | Execution and Ledger | Present (Simulated) | Immediate fills create Executions; signed append-only Ledger Entries record cash and realized P&L. |
+| Automated backend coverage | Present | 20 unit tests and 11 database-backed integration tests cover sessions, Account isolation, order lifecycle, Ledger reconciliation, append-only writes, and replica-set transactions. |
 | Charts | Partial | Holdings chart uses Chart.js; historical Market Data is absent. |
 | Support | Partial | UI exists; ticket persistence is not confirmed. |
 
@@ -72,7 +73,6 @@ Discover -> Research -> Decide -> Execute -> Monitor -> Review -> Learn
 - One-time backfill of legacy trading records to an Account.
 - Realtime/exchange Market Data; the current quote, OHLC, and depth API is simulated.
 - Functional notifications and support tickets.
-- Database-backed integration coverage for transaction, authorization, and lifecycle flows.
 - One-time append-only ledger baseline and Account ownership backfills for legacy local MongoDB documents.
 
 ## MVP

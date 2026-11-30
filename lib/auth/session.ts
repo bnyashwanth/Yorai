@@ -66,6 +66,10 @@ export async function getCurrentSession(): Promise<SessionClaims | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get("yorai_session")?.value;
 
+  return getSessionFromCookieValue(token);
+}
+
+export function getSessionFromCookieValue(token?: string): SessionClaims | null {
   return token ? verifySessionToken(token) : null;
 }
 
@@ -161,9 +165,9 @@ export async function ensureActiveAccountForUser(userId: Types.ObjectId) {
   }
 }
 
-export async function requireAuthenticatedAccount(): Promise<AuthenticatedAccount> {
-  const session = await getCurrentSession();
-
+export async function resolveAuthenticatedAccount(
+  session: SessionClaims | null
+): Promise<AuthenticatedAccount> {
   if (!session) {
     throw new AuthenticationError();
   }
@@ -205,4 +209,8 @@ export async function requireAuthenticatedAccount(): Promise<AuthenticatedAccoun
     console.error("Authenticated account lookup failed.");
     throw new AuthenticationServiceError();
   }
+}
+
+export async function requireAuthenticatedAccount(): Promise<AuthenticatedAccount> {
+  return resolveAuthenticatedAccount(await getCurrentSession());
 }

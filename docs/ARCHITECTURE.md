@@ -129,6 +129,13 @@ service writes Executions, append-only Ledger Entries, Funds, and the matching
 Holding or Position together in a MongoDB transaction where supported. Legacy
 portfolio records still need Account and Instrument backfills.
 
+The test runner starts an isolated MongoDB 7.0.14 single-node `wiredTiger`
+replica set, sets `MONGODB_URI` only in the test child process, and runs tests
+serially. This exercises real MongoDB transaction commit and rollback
+behavior without using `.env.local`. The deterministic test provider implements
+the same `MarketDataProvider` contract as the application simulator. The
+current suite runs 20 unit tests and 11 database-backed integration tests.
+
 ## Authentication
 
 The current flow stores an expiring JWT in an HTTP-only `yorai_session` cookie.
@@ -300,3 +307,6 @@ Financial writes use MongoDB transactions. A standalone MongoDB server is
 allowed to use a warned non-atomic fallback only in development and test;
 production throws if transactions are unsupported. The development fallback
 is intended for local iteration, not production accounting guarantees.
+Fund deltas use MongoDB update pipelines that round resulting balances to
+paise. The integration gate checks rollback, Account scoping, Ledger
+reconciliation, and append-only behavior against a replica set.

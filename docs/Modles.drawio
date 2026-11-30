@@ -1,17 +1,386 @@
 <mxfile host="Electron">
   <diagram name="Page-1" id="NK24lDi6uvzZJuwXWFID">
-    <mxGraphModel dx="1030" dy="674" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="3971" dy="3142" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="1">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="GTxJOGus-tWq2j6JpvBr-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1" value="&lt;div&gt;User&lt;/div&gt;&lt;div&gt;(models/User.ts)&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Fields:&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• name: String&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• email: String (unique)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• password: String (bcrypt hash)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• timestamps&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
-          <mxGeometry height="150" width="240" x="50" y="180" as="geometry" />
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-15" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-31" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;fontFamily=Helvetica;fontStyle=1;fontColor=default;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;" target="GTxJOGus-tWq2j6JpvBr-2">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="425" y="265" as="sourcePoint" />
+            <mxPoint x="570" y="265" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="GTxJOGus-tWq2j6JpvBr-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;align=center;" value="&lt;div style=&quot;&quot;&gt;&lt;div&gt;Account&lt;/div&gt;&lt;div&gt;(models/Account.ts)&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Fields:&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• userId: ObjectId (FK → User, indexed)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• name: String (default: &quot;Primary Paper Account&quot;)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• type: SIMULATED | BROKER&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• baseCurrency: &quot;INR&quot;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• status: ACTIVE | SUSPENDED | CLOSED (indexed)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• timestamps : true&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;br&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
-          <mxGeometry height="185" width="400" x="310" y="165" as="geometry" />
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fontFamily=Helvetica;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;labelBorderColor=none;" value="&lt;div&gt;User&lt;/div&gt;&lt;div&gt;(models/User.ts)&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Fields:&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• name: String&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• email: String (unique)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• password: String (bcrypt hash)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• timestamps&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="150" width="240" x="120" y="190" as="geometry" />
         </mxCell>
-        <mxCell id="GTxJOGus-tWq2j6JpvBr-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;align=center;" value="&lt;div style=&quot;&quot;&gt;&lt;div&gt;Instrument&lt;/div&gt;&lt;div&gt;(models/Instrument.ts)&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Fields:&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• symbol: String (unique, uppercase)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• name: String&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• exchange: NSE | BSE&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• type: EQUITY | INDEX&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• currency: &quot;INR&quot;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• basePrice: Number (&amp;gt; 0)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• tickSize: Number (0.05)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• lotSize: Integer (&amp;gt;= 1)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• status: ACTIVE | HALTED (indexed)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• timestamps&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
-          <mxGeometry height="230" width="300" x="770" y="150" as="geometry" />
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-18" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-57" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;fontFamily=Helvetica;fontStyle=1;fontColor=default;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;" target="GTxJOGus-tWq2j6JpvBr-6">
+          <mxGeometry relative="1" x="0.239" as="geometry">
+            <Array as="points">
+              <mxPoint x="1060" y="570" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-19" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-55" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;fontFamily=Helvetica;fontStyle=1;fontColor=default;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;" target="GTxJOGus-tWq2j6JpvBr-8">
+          <mxGeometry relative="1" x="-0.1099" as="geometry">
+            <Array as="points">
+              <mxPoint x="480" y="570" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-32" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-35" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;fontFamily=Helvetica;fontStyle=1;fontColor=default;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;" target="GTxJOGus-tWq2j6JpvBr-10">
+          <mxGeometry relative="1" x="0.2" as="geometry">
+            <Array as="points">
+              <mxPoint x="1430" y="160" />
+              <mxPoint x="1430" y="160" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-37" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-39" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;fontFamily=Helvetica;fontStyle=1;fontColor=default;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;" target="GTxJOGus-tWq2j6JpvBr-4">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1170" y="580" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-75" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-78" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;fontColor=default;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;" target="GTxJOGus-tWq2j6JpvBr-11">
+          <mxGeometry relative="1" x="-0.2108" as="geometry">
+            <Array as="points">
+              <mxPoint x="110" y="2390" />
+              <mxPoint x="2105" y="2390" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;align=center;fontFamily=Helvetica;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;labelBorderColor=none;" value="&lt;div style=&quot;&quot;&gt;&lt;div&gt;Account&lt;/div&gt;&lt;div&gt;(models/Account.ts)&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Fields:&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• userId: ObjectId (FK → User, indexed)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• name: String (default: &quot;Primary Paper Account&quot;)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• type: SIMULATED | BROKER&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• baseCurrency: &quot;INR&quot;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• status: ACTIVE | SUSPENDED | CLOSED (indexed)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• timestamps : true&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;br&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="185" width="400" x="580" y="65" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-23" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-81" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;fontFamily=Helvetica;fontStyle=1;fontColor=default;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;" target="GTxJOGus-tWq2j6JpvBr-11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-24" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-84" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;fontFamily=Helvetica;fontStyle=1;fontColor=default;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;" target="GTxJOGus-tWq2j6JpvBr-13">
+          <mxGeometry relative="1" x="0.6679" as="geometry">
+            <Array as="points">
+              <mxPoint x="2735" y="420" />
+            </Array>
+            <mxPoint x="1090" y="160" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-70" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-73" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;fontColor=default;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;" target="GTxJOGus-tWq2j6JpvBr-7">
+          <mxGeometry relative="1" x="0.0165" as="geometry">
+            <Array as="points">
+              <mxPoint x="1460" y="1930" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-91" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-92" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;strokeWidth=4;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2690" y="935" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;align=center;fontFamily=Helvetica;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;labelBorderColor=none;" value="&lt;div style=&quot;&quot;&gt;&lt;div&gt;Instrument&lt;/div&gt;&lt;div&gt;(models/Instrument.ts)&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Fields:&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• symbol: String (unique, uppercase)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• name: String&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• exchange: NSE | BSE&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• type: EQUITY | INDEX&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• currency: &quot;INR&quot;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• basePrice: Number (&amp;gt; 0)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• tickSize: Number (0.05)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• lotSize: Integer (&amp;gt;= 1)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• status: ACTIVE | HALTED (indexed)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• timestamps&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="230" width="300" x="1955" y="820" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;align=center;fontFamily=Helvetica;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;labelBorderColor=none;" value="&lt;div style=&quot;&quot;&gt;&lt;div&gt;Watchlist&lt;/div&gt;&lt;div&gt;(models/Watchlist.ts)&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Fields:&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• accountId: ObjectId (FK → Account, unique)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• instrumentIds: ObjectId[] (FK → Instrument)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• timestamps&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="330" x="1330" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-65" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-68" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;fontColor=default;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;" target="GTxJOGus-tWq2j6JpvBr-7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;align=center;fontFamily=Helvetica;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;labelBorderColor=none;" value="&lt;div style=&quot;&quot;&gt;&lt;div&gt;&lt;font style=&quot;&quot;&gt;Order&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font style=&quot;&quot;&gt;(models/Order.ts)&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font style=&quot;&quot;&gt;&lt;br&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font style=&quot;&quot;&gt;Ownership:&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;• accountId: ObjectId (FK → Account)&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;• userId: ObjectId (FK → User, indexed)&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;&lt;br&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font style=&quot;&quot;&gt;Target Fields:&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;• instrumentId: ObjectId (FK → Instrument)&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;• symbol: String&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;• side: BUY | SELL&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;• quantity: Number (&amp;gt; 0)&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;• filledQuantity: Number&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;• reservedQuantity: Number&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;• reservedAmount: Number&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;• orderType: MARKET | LIMIT | STOP | STOP_LIMIT&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;• limitPrice: Number&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;• triggerPrice: Number&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;• averageExecutionPrice: Number&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;• rejectionReason: String&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;• submittedAt: Date&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font style=&quot;&quot;&gt;&lt;br&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font style=&quot;&quot;&gt;Shared Fields:&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;• status: CREATED | OPEN | PARTIALLY_FILLED |&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;&amp;nbsp; FILLED | COMPLETED | REJECTED | CANCELLED&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;• product: MIS | CNC&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;• exchange: NSE | BSE&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;• timestamps&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font style=&quot;&quot;&gt;&lt;br&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font style=&quot;&quot;&gt;Legacy Required Fields (Temporary):&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;• name: String&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;• qty: Number&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;• price: Number&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;• mode: BUY | SELL&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font style=&quot;&quot;&gt;&lt;br&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font style=&quot;&quot;&gt;Indexes:&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;• { accountId: 1, createdAt: -1 }&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;• { accountId: 1, status: 1 }&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;&lt;br&gt;&lt;/font&gt;&lt;/div&gt;&lt;div style=&quot;&quot;&gt;&lt;div dir=&quot;ltr&quot;&gt;&lt;div style=&quot;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(#000000, var(--ge-light-color, #ffffff)); white-space: normal;&quot;&gt;Role:&lt;/span&gt;&lt;/div&gt;&lt;code&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(#000000, var(--ge-light-color, #ffffff)); white-space: normal;&quot;&gt;Stores order requests, lifecycle, reservations,&lt;/span&gt;&lt;/div&gt;&lt;font style=&quot;&quot;&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(#000000, var(--ge-light-color, #ffffff)); white-space: normal;&quot;&gt;execution status and order history.&lt;/span&gt;&lt;/div&gt;&lt;/font&gt;&lt;/code&gt;&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;font style=&quot;&quot;&gt;&lt;br&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="660" width="390" x="930" y="800" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;align=center;fontFamily=Helvetica;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;labelBorderColor=none;" value="&lt;div style=&quot;&quot;&gt;&lt;div&gt;&lt;div&gt;Execution&lt;/div&gt;&lt;div&gt;(models/Execution.ts)&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Fields:&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• accountId: ObjectId (FK → Account)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• orderId: ObjectId (FK → Order, indexed)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• instrumentId: ObjectId (FK → Instrument, indexed)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• symbol: String&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• side: BUY | SELL&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• quantity: Number (&amp;gt; 0)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• price: Number (&amp;gt; 0)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• fees: Number (&amp;gt;= 0)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• executedAt: Date&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• source: SIMULATOR | BROKER&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• metadata: Mixed&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• timestamps&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Indexes:&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• { accountId: 1, orderId: 1 }&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• { accountId: 1, executedAt: -1 }&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Role:&lt;/div&gt;&lt;div&gt;Immutable fill record.&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;One Order can have:&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• 0 executions — OPEN, CANCELLED or REJECTED&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• 1+ executions — FILLED or PARTIALLY_FILLED&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="420" width="390" x="470" y="1720" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-95" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-111" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;" target="GTxJOGus-tWq2j6JpvBr-7">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="320" y="1930" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-96" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-109" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;dashed=1;" target="GTxJOGus-tWq2j6JpvBr-10">
+          <mxGeometry relative="1" x="0.0581" as="geometry">
+            <Array as="points">
+              <mxPoint x="1620" y="-77.5" />
+            </Array>
+            <mxPoint x="195" y="937.5" as="sourcePoint" />
+            <mxPoint x="1565.0000000000005" y="-167.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;align=center;fontFamily=Helvetica;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;labelBorderColor=none;" value="&lt;div style=&quot;&quot;&gt;&lt;div&gt;&lt;div&gt;LedgerEntry&lt;/div&gt;&lt;div&gt;(models/LedgerEntry.ts)&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Fields:&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• accountId: ObjectId (FK → Account)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• type: DEPOSIT | WITHDRAWAL | ORDER_HOLD |&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&amp;nbsp; ORDER_RELEASE | TRADE_DEBIT | TRADE_CREDIT |&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&amp;nbsp; FEE | REALIZED_PNL | ADJUSTMENT&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• amount: Number (signed)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• currency: String&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• referenceType: ORDER | EXECUTION | FUND&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• referenceId: ObjectId (polymorphic)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• description: String&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• createdAt: Date (immutable)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• No updatedAt&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Index:&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• { accountId: 1, createdAt: -1 }&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Immutability:&lt;/div&gt;&lt;div&gt;Append-only ledger.&lt;/div&gt;&lt;div&gt;Updates and deletes are blocked through Mongoose hooks.&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Protected operations:&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• save (existing documents)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• updateOne&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• updateMany&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• findOneAndUpdate&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• replaceOne&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• deleteOne&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• deleteMany&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• findOneAndDelete&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Error:&lt;/div&gt;&lt;div&gt;&quot;Ledger entries are append-only.&quot;&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Role:&lt;/div&gt;&lt;div&gt;Financial audit trail.&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="570" width="460" x="250" y="800" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;align=center;fontFamily=Helvetica;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;labelBorderColor=none;" value="&lt;div style=&quot;&quot;&gt;&lt;div&gt;Fund&lt;/div&gt;&lt;div&gt;(models/Fund.ts)&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Fields:&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• accountId: ObjectId (partial unique index)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• userId: ObjectId (unique)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• availableMargin: Number&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• usedMargin: Number&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• availableCash: Number&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• openingBalance: Number&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• payin: Number&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• payout: Number&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• realizedPnL: Number&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• charges: Number&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• timestamps&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Index:&lt;/div&gt;&lt;div&gt;• Partial unique { accountId: 1 }&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Role:&lt;/div&gt;&lt;div&gt;One balance snapshot per Account.&lt;/div&gt;&lt;div&gt;Derived from LedgerEntry events.&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="350" width="300" x="1470" y="-20" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;align=center;fontFamily=Helvetica;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;labelBorderColor=none;" value="&lt;div style=&quot;&quot;&gt;&lt;div&gt;Position&lt;/div&gt;&lt;div&gt;(models/Position.ts)&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Ownership:&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• accountId: ObjectId (FK → Account)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• userId: ObjectId (FK → User)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Target Fields:&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• instrumentId: ObjectId (FK → Instrument)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• symbol: String&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• quantity: Number (&amp;gt; 0)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• reservedQuantity: Number&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• averagePrice: Number&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• realizedPnL: Number&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• unrealizedPnL: Number&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• lastPrice: Number&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• openedAt: Date&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Legacy Required Fields:&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• product: MIS&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• name: String&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• qty: Number&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• avg: Number&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• price: Number&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• net: Number&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• day: Number&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• isLoss: Boolean&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Index:&lt;/div&gt;&lt;div&gt;• Partial unique { accountId: 1, instrumentId: 1, product: 1 }&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Role:&lt;/div&gt;&lt;div&gt;Intraday (MIS) trading exposure.&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="500" width="430" x="1890" y="1390" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;align=center;fontFamily=Helvetica;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;labelBorderColor=none;" value="&lt;div style=&quot;&quot;&gt;&lt;div&gt;Holding&lt;/div&gt;&lt;div&gt;(models/Holding.ts)&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Ownership:&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• accountId: ObjectId (FK → Account)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• userId: ObjectId (FK → User)&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Target Fields:&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• instrumentId: ObjectId (FK → Instrument)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• symbol: String&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• quantity: Number (&amp;gt; 0)&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• averageCost: Number&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• currentPrice: Number&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• marketValue: Number&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• realizedPnL: Number&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• unrealizedPnL: Number&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Legacy Required Fields:&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• name: String&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• qty: Number&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• avg: Number&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• price: Number&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• net: Number&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;• day: Number&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Index:&lt;/div&gt;&lt;div&gt;• Partial unique { accountId: 1, instrumentId: 1 }&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;Role:&lt;/div&gt;&lt;div&gt;Long-term delivery (CNC) share inventory.&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="480" width="430" x="2520" y="1400" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-30" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;1..*&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="60" x="490" y="112.5" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-38" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;textShadow=1;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;1&amp;nbsp;&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="60" x="1240" y="595" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-41" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;fontFamily=Helvetica;fontStyle=1;fontColor=default;strokeWidth=4;endArrow=classic;endFill=0;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;" target="GTxJOGus-tWq2j6JpvBr-39" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="970" y="265" as="sourcePoint" />
+            <mxPoint x="1210" y="570" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-39" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;Owns&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="60" x="1140" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-43" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;fontFamily=Helvetica;fontStyle=1;fontColor=default;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" target="GTxJOGus-tWq2j6JpvBr-31" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="425" y="265" as="sourcePoint" />
+            <mxPoint x="570" y="265" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-31" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;Owns&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="60" x="440" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-44" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;textShadow=1;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;1&amp;nbsp;&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="60" x="990" y="112.5" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-45" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;textShadow=1;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;1&amp;nbsp;&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="60" x="1400" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-46" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;textShadow=1;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;1&amp;nbsp;&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="60" x="370" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-48" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-51" style="endArrow=classic;startArrow=classic;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;fontFamily=Helvetica;fontStyle=1;fontColor=default;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;" target="GTxJOGus-tWq2j6JpvBr-3" value="">
+          <mxGeometry height="50" relative="1" width="50" x="0.0073" as="geometry">
+            <Array as="points">
+              <mxPoint x="2105" y="580" />
+            </Array>
+            <mxPoint x="1690" y="590" as="sourcePoint" />
+            <mxPoint x="1740" y="540" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-49" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;0..*&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="60" x="1680" y="535" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-50" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;0..*&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="60" x="2125" y="760" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-52" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-4" style="endArrow=classic;startArrow=classic;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;fontFamily=Helvetica;fontStyle=1;fontColor=default;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;" target="GTxJOGus-tWq2j6JpvBr-51" value="">
+          <mxGeometry height="50" relative="1" width="50" x="0.0073" as="geometry">
+            <Array as="points" />
+            <mxPoint x="1650" y="570" as="sourcePoint" />
+            <mxPoint x="1880" y="560" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-51" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;Tracks&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="60" x="1870" y="565" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-53" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;textShadow=1;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;1&amp;nbsp;&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="60" x="795" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-54" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;0..*&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="60" x="420" y="760" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-56" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.5;exitY=1;exitDx=0;exitDy=0;fontFamily=Helvetica;fontStyle=1;fontColor=default;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;" target="GTxJOGus-tWq2j6JpvBr-55" value="">
+          <mxGeometry relative="1" x="-0.1099" as="geometry">
+            <Array as="points">
+              <mxPoint x="770" y="570" />
+            </Array>
+            <mxPoint x="770" y="357" as="sourcePoint" />
+            <mxPoint x="480" y="800" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-55" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;Audits&amp;nbsp;" vertex="1">
+          <mxGeometry height="40" width="70" x="580" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-58" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;fontFamily=Helvetica;fontStyle=1;fontColor=default;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;" target="GTxJOGus-tWq2j6JpvBr-57" value="">
+          <mxGeometry relative="1" x="0.239" as="geometry">
+            <Array as="points">
+              <mxPoint x="770" y="570" />
+            </Array>
+            <mxPoint x="770" y="358" as="sourcePoint" />
+            <mxPoint x="1030" y="790" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-57" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;places&amp;nbsp;" vertex="1">
+          <mxGeometry height="40" width="70" x="850" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-59" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-63" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.485;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;fontColor=default;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;" target="GTxJOGus-tWq2j6JpvBr-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-60" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;0..*&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="60" x="1080" y="760" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-61" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;0..*&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="60" x="1350" y="1160" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-62" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;textShadow=1;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;1&amp;nbsp;&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="60" x="1870" y="870" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-64" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;fontColor=default;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;" target="GTxJOGus-tWq2j6JpvBr-63" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1955" y="935" as="sourcePoint" />
+            <mxPoint x="1220" y="1120" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-63" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="targetted by" vertex="1">
+          <mxGeometry height="40" width="70" x="1560" y="1020" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-66" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;textShadow=1;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;1&amp;nbsp;&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="60" x="1130" y="1480" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-67" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;0..*&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="60" x="580" y="1660" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-69" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;fontColor=default;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="GTxJOGus-tWq2j6JpvBr-68" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1025" y="1460" as="sourcePoint" />
+            <mxPoint x="665" y="1720" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-68" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;fills as&amp;nbsp;" vertex="1">
+          <mxGeometry height="20" width="70" x="830" y="1590" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-71" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;textShadow=1;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;1&amp;nbsp;&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="60" x="2135" y="1070" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-72" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;0..*&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="60" x="870" y="1890" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-74" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;fontColor=default;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;" target="GTxJOGus-tWq2j6JpvBr-73" value="">
+          <mxGeometry relative="1" x="0.0165" as="geometry">
+            <Array as="points">
+              <mxPoint x="2105" y="1150" />
+              <mxPoint x="1460" y="1150" />
+            </Array>
+            <mxPoint x="2105" y="1050" as="sourcePoint" />
+            <mxPoint x="860" y="1930" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-73" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;traded in&amp;nbsp;" vertex="1">
+          <mxGeometry height="20" width="80" x="1420" y="1550" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-76" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;textShadow=1;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp; 0..*&amp;nbsp;&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="60" x="2120" y="1910" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-79" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;fontColor=default;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;" target="GTxJOGus-tWq2j6JpvBr-78" value="">
+          <mxGeometry relative="1" x="-0.2108" as="geometry">
+            <Array as="points">
+              <mxPoint x="770" y="450" />
+              <mxPoint x="110" y="450" />
+            </Array>
+            <mxPoint x="770" y="358" as="sourcePoint" />
+            <mxPoint x="2105" y="1890" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-78" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;textShadow=1;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;holds(MIS)&amp;nbsp;" vertex="1">
+          <mxGeometry height="65" width="60" x="80" y="1585" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-80" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;textShadow=1;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp; 0..*&amp;nbsp;&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="60" x="2120" y="1330" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-82" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;fontFamily=Helvetica;fontStyle=1;fontColor=default;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;" target="GTxJOGus-tWq2j6JpvBr-81" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2105" y="1050" as="sourcePoint" />
+            <mxPoint x="2105" y="1390" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-81" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;textShadow=1;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="exposed in&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="60" x="2075" y="1230" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-89" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;0..*&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="60" x="2750" y="1360" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-93" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;" target="GTxJOGus-tWq2j6JpvBr-92" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2255" y="935" as="sourcePoint" />
+            <mxPoint x="2740" y="934.9999999999998" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-92" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp; Owned in&amp;nbsp;&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="90" x="2500" y="920" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-94" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-113" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.009;entryY=0.419;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;labelPadding=0 4;fontSize=12;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;dashed=1;" target="GTxJOGus-tWq2j6JpvBr-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-35" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;Has&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="60" x="1310" y="142.5" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-99" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;fontFamily=Helvetica;fontStyle=1;fontColor=default;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;" target="GTxJOGus-tWq2j6JpvBr-84" value="">
+          <mxGeometry relative="1" x="0.6194" as="geometry">
+            <Array as="points">
+              <mxPoint x="1240" y="420" />
+            </Array>
+            <mxPoint x="1240" y="160" as="sourcePoint" />
+            <mxPoint x="2735" y="1400" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-84" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;textShadow=1;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp; Owns ( CNC )" vertex="1">
+          <mxGeometry height="30" width="90" x="2010" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-100" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-2" style="endArrow=classic;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;" target="GTxJOGus-tWq2j6JpvBr-35" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="1060" y="140" as="sourcePoint" />
+            <mxPoint x="1110" y="90" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-101" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;strokeWidth=4;labelBorderColor=none;curved=1;strokeColor=default;" value="&amp;nbsp;0..*&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="60" x="490" y="1390" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-102" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;textShadow=1;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;0..*&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="60" x="395" y="1940" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-104" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;0..*&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="45" x="725" y="1090" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-116" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-105" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="GTxJOGus-tWq2j6JpvBr-6" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-105" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp; 1&amp;nbsp;&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="30" x="890" y="1090" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-106" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp;0..*&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="60" x="170" y="1100" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-108" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="&amp;nbsp; 1&amp;nbsp;&amp;nbsp;" vertex="1">
+          <mxGeometry height="30" width="60" x="1620" y="-90" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-110" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0;exitY=0.5;exitDx=0;exitDy=0;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;dashed=1;" target="GTxJOGus-tWq2j6JpvBr-109" value="">
+          <mxGeometry relative="1" x="0.0581" as="geometry">
+            <Array as="points">
+              <mxPoint x="-5" y="1085" />
+              <mxPoint x="-5" y="-77.5" />
+            </Array>
+            <mxPoint x="250" y="1085" as="sourcePoint" />
+            <mxPoint x="1620" y="-20" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-109" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="references (polymorphic)" vertex="1">
+          <mxGeometry height="80" width="120" x="400" y="-120" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-112" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;dashed=1;" target="GTxJOGus-tWq2j6JpvBr-111" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="480" y="1545" />
+              <mxPoint x="320" y="1545" />
+            </Array>
+            <mxPoint x="480" y="1370" as="sourcePoint" />
+            <mxPoint x="470" y="1930" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-111" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;curved=1;strokeColor=default;" value="references (polymorphic)" vertex="1">
+          <mxGeometry height="50" width="120" x="260" y="1680" as="geometry" />
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-114" edge="1" parent="1" source="GTxJOGus-tWq2j6JpvBr-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;fontSize=12;strokeWidth=4;curved=1;curveGeometry=1;strokeColor=default;labelBorderColor=none;dashed=1;" target="GTxJOGus-tWq2j6JpvBr-113" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="710" y="1085" as="sourcePoint" />
+            <mxPoint x="865" y="1085" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GTxJOGus-tWq2j6JpvBr-113" parent="1" style="text;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;rounded=0;labelBorderColor=none;fontFamily=Helvetica;fontStyle=1;labelBackgroundColor=none;strokeWidth=4;direction=north;curved=1;strokeColor=default;" value="references (polymorphic)" vertex="1">
+          <mxGeometry height="120" width="80" x="785" y="950" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
