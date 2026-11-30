@@ -2,6 +2,12 @@ import mongoose, { Schema, models } from "mongoose";
 
 const PositionSchema = new Schema(
   {
+    accountId: {
+      type: Schema.Types.ObjectId,
+      ref: "Account",
+      required: true,
+      index: true,
+    },
     userId: {
       type: Schema.Types.ObjectId,
       ref: "User",

@@ -1,61 +1,33 @@
 async function main() {
-  const dotenv = await import("dotenv");
-  dotenv.config({ path: ".env.local" });
-
-  const url = process.env.MONGODB_URI;
-
-  if (!url) {
-    throw new Error("MONGODB_URI is not configured in .env.local");
-  }
-
-  const readline = await import("node:readline");
+  const seed = await import("./scripts/seedHelpers.mjs");
+  const readline = await import("node:readline/promises");
   const rl = readline.createInterface({
     input: process.stdin,
     output: process.stdout,
   });
 
-  const ask = (question) =>
-    new Promise((resolve) => {
-      rl.question(question, resolve);
-    });
-
-  const { MongoClient } = await import("mongodb");
-
-  const client = new MongoClient(url);
-
   try {
-    const email = (await ask("Enter user email: ")).trim();
+    const db = await seed.connectSeedDatabase();
+    const email = (await rl.question("Enter development user email: "))
+      .trim()
+      .toLowerCase();
 
     if (!email) {
       throw new Error("Email cannot be empty.");
     }
 
-    const amountInput = (await ask("Enter fund amount: ")).trim();
+    const amountInput = (await rl.question("Enter fund amount: ")).trim();
     const amount = Number(amountInput);
 
     if (!Number.isFinite(amount) || amount < 0) {
       throw new Error("Please enter a valid non-negative amount.");
     }
 
-    await client.connect();
-
-    const db = client.db();
-    console.log("\n🔍 Finding user...");
-
-    const user = await db.collection("users").findOne({
-      email: email.toLowerCase(),
-    });
-
-    if (!user) {
-      throw new Error(`No user found with email: ${email}`);
-    }
-
-    console.log(`✅ User found: ${user.name}`);
-
+    const { user, account } = await seed.ensureDevelopmentAccount(db, email);
     const now = new Date();
 
     await db.collection("funds").updateOne(
-      { userId: user._id },
+      { accountId: account._id },
       {
         $set: {
           availableMargin: amount,
@@ -67,6 +39,7 @@ async function main() {
         },
         $setOnInsert: {
           userId: user._id,
+          accountId: account._id,
           createdAt: now,
         },
       },
@@ -74,21 +47,17 @@ async function main() {
     );
 
     console.log(
-      `\n💰 Successfully funded ${user.email} with ₹${amount.toLocaleString(
+      `Fund balance updated for the development account: ₹${amount.toLocaleString(
         "en-IN",
-        {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        }
+        { minimumFractionDigits: 2, maximumFractionDigits: 2 }
       )}`
     );
-
-    console.log("✅ Fund is linked to this user only.");
   } catch (error) {
-    console.error("\n❌ Error:", error.message);
+    console.error(error instanceof Error ? error.message : "Fund seed failed.");
+    process.exitCode = 1;
   } finally {
     rl.close();
-    await client.close();
+    await seed.disconnectSeedDatabase();
   }
 }
 

@@ -73,10 +73,10 @@ The public route group contains `/`, `/about`, `/products`, `/pricing`,
 `/dashboard/positions`, `/dashboard/funds`, `/dashboard/apps`, and
 `/dashboard/profile`.
 
-Next.js 16 routing uses the root `proxy.ts` convention. The proxy performs
-lightweight redirects based on session-cookie presence; signature and expiry
-verification remain part of Phase 2. All dashboard routes use the single
-terminal shell in `app/(dashboard)/layout.tsx`.
+Next.js 16 routing uses the root `proxy.ts` convention. The proxy verifies the
+session signature and expiry before redirecting. Dashboard layouts and data
+loaders also require a DB-resolved active Account. All dashboard routes use
+the single terminal shell in `app/(dashboard)/layout.tsx`.
 
 ## Rendering
 
@@ -93,38 +93,40 @@ Executions, Positions, Holdings, Funds, or Market Data.
 
 ## Server Actions
 
-`app/actions/auth.ts` contains signup, login, and logout. It hashes passwords,
-signs JWTs, and sets the `yorai_session` cookie. Validation and session
-verification are incomplete.
+`app/actions/auth.ts` contains signup, login, and logout. It validates inputs,
+hashes passwords, provisions an Account and Account-scoped Fund, signs expiring
+JWTs, and sets the HTTP-only `yorai_session` cookie. `lib/auth/session.ts`
+verifies the token, resolves the User, and requires an active Account before
+protected data access.
 
-`app/actions/trade.ts` contains `placeOrderAction`. It reads the first Fund,
-calculates an amount from client-provided values, creates a completed or
-rejected Order, mutates a Position, and revalidates dashboard paths. It does
-not create an Execution or Ledger Entry and does not derive an authenticated
-Account.
+`app/actions/trade.ts` contains `placeOrderAction`. It resolves the active
+Account before reading or writing Fund, Order, or Position records and
+revalidates dashboard paths. Pricing and accounting remain simulated and
+incomplete: the action still uses client-provided prices, marks Orders
+completed immediately, and does not create an Execution or Ledger Entry.
 
 ## Database Layer
 
-The current model set is `User`, `Fund`, `Order`, `Position`, and `Holding`.
-Trading records do not contain an ownership boundary. Pages use global
-queries such as `find({})` or `findOne({})`, and the action uses the first Fund.
-The current database therefore represents one shared demo state rather than
-separate user Accounts.
+The current model set is `User`, `Account`, `Fund`, `Order`, `Position`, and
+`Holding`. Fund, Order, Position, and Holding schemas require indexed
+`accountId` fields. Dashboard reads and trade mutations use the active
+Account resolved from the verified session. Legacy records still need an
+explicit backfill before they appear under those scoped queries.
 
 ## Authentication
 
-The current flow stores a JWT in an HTTP-only `yorai_session` cookie. The
-`proxy.ts` redirect checks only whether that cookie is present; it does not
-verify the JWT signature, expiry, or claims. The action code also contains a
-fallback JWT secret. This is Partial and is not a sufficient authorization
-boundary.
+The current flow stores an expiring JWT in an HTTP-only `yorai_session` cookie.
+`proxy.ts` verifies its HS256 signature, expiry, and required claims for route
+redirects. The server-only session module then resolves the User and active
+Account in MongoDB. `JWT_SECRET` is required; there is no fallback. Server
+Actions and Server Components enforce the DB-backed Account check themselves.
 
 ## Authorization
 
-Current Server Actions do not derive the current User or Account before
-reading or mutating trading data. Account ownership is therefore Missing.
-Every future trading read and mutation must resolve the authenticated Account
-on the server and scope the database operation to it.
+Dashboard data loaders and the trade Server Action derive the current User and
+active Account on the server and scope Fund, Order, Position, and Holding
+operations by `accountId`. Client input cannot select an Account. Existing
+documents without `accountId` remain inaccessible until migrated.
 
 ## Trading Flow
 
@@ -135,7 +137,7 @@ Watchlist symbol
   -> Zustand modal state
   -> Order modal form
   -> placeOrderAction
-  -> global Fund mutation
+  -> Account-scoped Fund mutation
   -> Order create
   -> Position mutation
   -> path revalidation
@@ -187,7 +189,7 @@ The near-term target remains a modular monolith:
 ```text
 Next.js
   |-- route groups and UI
-  |-- verified session boundary
+  |-- verified session and Account boundary
   |-- domain modules for trading and portfolio
   |-- Server Actions or route handlers where justified
   v
@@ -224,9 +226,11 @@ microservices as a prerequisite for the MVP.
 
 1. **Complete:** adopt Next.js 16 `proxy.ts` routing and consolidate the
    dashboard shell.
-2. Centralize JWT verification, require an explicit secret, and resolve the
-   authenticated User and Account.
-3. Add ownership to Fund, Order, Position, and Holding queries and mutations.
+2. **Complete:** centralize JWT verification, require an explicit secret, and
+   resolve the authenticated User and Account.
+3. **Complete in application code:** scope Fund, Order, Position, and Holding
+   queries and mutations to `accountId`; backfill existing documents before
+   restoring their dashboard visibility.
 4. Define Instrument, Execution, and Ledger Entry boundaries.
 5. Make simulated pricing and accounting server-authoritative and consistent.
 6. Complete terminal workflows, then add Journal, Analytics, Command Center,

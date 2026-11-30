@@ -5,7 +5,10 @@ import { connectToDatabase } from "@/lib/mongodb";
 import Order from "@/models/Order";
 import Fund from "@/models/Fund";
 import Position from "@/models/Position";
-import { requireAuth } from "@/lib/auth";
+import {
+  AuthenticationError,
+  requireAuthenticatedAccount,
+} from "@/lib/auth/session";
 
 export async function placeOrderAction(formData: {
   symbol: string;
@@ -13,16 +16,32 @@ export async function placeOrderAction(formData: {
   price: number;
   mode: "BUY" | "SELL";
 }) {
-  const session = await requireAuth();
-  const userId = session.userId;
+  let authenticatedAccount;
 
-  const symbol = formData.symbol.trim().toUpperCase();
+  try {
+    authenticatedAccount = await requireAuthenticatedAccount();
+  } catch (error) {
+    if (error instanceof AuthenticationError) {
+      return { error: "Please sign in with an active account to place orders." };
+    }
+
+    return { error: "Unable to verify your account right now." };
+  }
+
+  const { userId, accountId } = authenticatedAccount;
+
+  const symbol =
+    typeof formData.symbol === "string" ? formData.symbol.trim().toUpperCase() : "";
   const qty = Number(formData.qty);
   const price = Number(formData.price);
   const mode = formData.mode;
 
   if (!symbol) {
     return { error: "Trading symbol is required." };
+  }
+
+  if (mode !== "BUY" && mode !== "SELL") {
+    return { error: "Choose a valid order side." };
   }
 
   if (!Number.isFinite(qty) || qty <= 0) {
@@ -42,16 +61,16 @@ export async function placeOrderAction(formData: {
   try {
     await connectToDatabase();
 
-    // 1. Fetch this user's fund account
-    const fund = await Fund.findOne({ userId });
+    // Resolve financial state only within the authenticated Account.
+    const fund = await Fund.findOne({ accountId });
 
     if (!fund) {
       return { error: "Wallet infrastructure not initialized." };
     }
 
-    // 2. Find this user's existing position
+    // Find an existing position only within the authenticated Account.
     const existingPosition = await Position.findOne({
-      userId,
+      accountId,
       name: symbol,
     });
 
@@ -60,6 +79,7 @@ export async function placeOrderAction(formData: {
       if (fund.availableMargin < totalCost) {
         await Order.create({
           userId,
+          accountId,
           name: symbol,
           qty,
           price,
@@ -95,6 +115,7 @@ export async function placeOrderAction(formData: {
         // Create new position
         await Position.create({
           userId,
+          accountId,
           product: "MIS",
           name: symbol,
           qty,
@@ -109,6 +130,7 @@ export async function placeOrderAction(formData: {
       // Record successful BUY order
       await Order.create({
         userId,
+        accountId,
         name: symbol,
         qty,
         price,
@@ -123,6 +145,7 @@ export async function placeOrderAction(formData: {
       if (!existingPosition) {
         await Order.create({
           userId,
+          accountId,
           name: symbol,
           qty,
           price,
@@ -141,6 +164,7 @@ export async function placeOrderAction(formData: {
       if (qty > existingPosition.qty) {
         await Order.create({
           userId,
+          accountId,
           name: symbol,
           qty,
           price,
@@ -168,7 +192,7 @@ export async function placeOrderAction(formData: {
       if (existingPosition.qty === 0) {
         await Position.deleteOne({
           _id: existingPosition._id,
-          userId,
+          accountId,
         });
       } else {
         await existingPosition.save();
@@ -177,6 +201,7 @@ export async function placeOrderAction(formData: {
       // Record successful SELL order
       await Order.create({
         userId,
+        accountId,
         name: symbol,
         qty,
         price,

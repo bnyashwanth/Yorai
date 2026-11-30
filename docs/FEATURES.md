@@ -34,14 +34,15 @@ Discover -> Research -> Decide -> Execute -> Monitor -> Review -> Learn
 | Area | Status | Current evidence |
 | --- | --- | --- |
 | Marketing site | Present | Home, About, Products, Pricing, Support, Login, Signup routes. |
-| Signup and login | Partial | Server Actions, bcrypt hashes, JWT cookie; verification is incomplete. |
+| Signup and login | Present | Validated Server Actions, bcrypt hashes, expiring JWTs with explicit `JWT_SECRET`, and active Account provisioning. |
 | Logout | Present | Server Action clears the session cookie. |
 | Dashboard routes | Partial | Overview, Orders, Holdings, Positions, Funds, Apps, Profile. |
 | Dashboard shell | Present | Dashboard routes share one terminal layout with navigation and Watchlist. |
-| Orders | Partial | Orders can be displayed and a simulated action can create them. |
-| Positions | Partial | A trade action mutates Positions, without ownership or full validation. |
-| Holdings | Partial | Seeded Holdings are displayed but are not updated by new Orders. |
-| Funds | Partial | A global Fund record is displayed and mutated by the action. |
+| Account ownership | Partial | Dashboard reads and trade writes are scoped to the authenticated `accountId`; existing records need a backfill. |
+| Orders | Partial | Account-scoped Orders can be displayed and a simulated action can create them. |
+| Positions | Partial | The trade action mutates Account-scoped Positions; Phase 4 accounting work remains. |
+| Holdings | Partial | Account-scoped seeded Holdings are displayed but are not updated by new Orders. |
+| Funds | Partial | Signup provisions a Fund and reads/mutations are scoped to the active Account. |
 | Charts | Partial | Holdings chart uses Chart.js; historical Market Data is absent. |
 | Support | Partial | UI exists; ticket persistence is not confirmed. |
 
@@ -53,17 +54,17 @@ Discover -> Research -> Decide -> Execute -> Monitor -> Review -> Learn
 | Indices | Simulated | Values are hardcoded or locally simulated. |
 | Order fills | Simulated | Orders are marked completed without an Execution layer. |
 | Portfolio history | Simulated | Seed data is not a complete accounting history. |
-| Profile data | Simulated | Dashboard profile values are hardcoded. |
+| Profile data | Present | Profile shows the authenticated User and active Account details. |
 
-## Broken Features
+## Known Limitations
 
 | Feature | Status | Reason |
 | --- | --- | --- |
-| Multi-user trading data | Broken | Fund, Order, Position, and Holding data is global. |
+| Legacy portfolio visibility | Partial | Existing Order, Position, and Holding documents without `accountId` need a deliberate backfill. |
 
 ## Missing Features
 
-- Verified session parsing and Account ownership.
+- One-time backfill of legacy trading records to an Account.
 - Instrument catalog and functional search/filtering.
 - Execution and fill records.
 - Ledger Entries and atomic portfolio accounting.

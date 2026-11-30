@@ -16,14 +16,18 @@ The repository currently contains these Mongoose models:
 | Model | Current fields and behavior | Status |
 | --- | --- | --- |
 | User | `name`, unique `email`, password, timestamps. Passwords are expected to be bcrypt hashes. | Partial |
-| Fund | `availableMargin`, `usedMargin`, `availableCash`, `openingBalance`, `payin`, timestamps. Runtime uses the first record. | Partial |
-| Order | `name`, `qty`, `price`, `mode`, `status`, `product`, `exchange`, timestamps. No owner or Execution reference. | Partial |
-| Position | `product`, `name`, `qty`, `avg`, `price`, `net`, `day`, `isLoss`, timestamps. Mutated by the trade action. | Partial |
-| Holding | `name`, `qty`, `avg`, `price`, `net`, `day`, timestamps. Seeded and read by pages; new Orders do not update it. | Partial |
+| Account | `userId`, `name`, `type`, `baseCurrency`, `status`, timestamps. Signup creates an active simulated Account. | Present |
+| Fund | `accountId`, legacy `userId`, `availableMargin`, `usedMargin`, `availableCash`, `openingBalance`, `payin`, timestamps. Reads are Account-scoped. | Partial |
+| Order | `accountId`, legacy `userId`, `name`, `qty`, `price`, `mode`, `status`, `product`, `exchange`, timestamps. No Execution reference. | Partial |
+| Position | `accountId`, legacy `userId`, `product`, `name`, `qty`, `avg`, `price`, `net`, `day`, `isLoss`, timestamps. Mutated by the trade action. | Partial |
+| Holding | `accountId`, legacy `userId`, `name`, `qty`, `avg`, `price`, `net`, `day`, timestamps. Reads are Account-scoped; new Orders do not update it. | Partial |
 
-Current Fund, Order, Position, and Holding documents have no reliable User or
-Account ownership. Relationships are implicit through stock `name`; there is
-no Instrument reference, Execution model, Ledger Entry model, migration, or
+New Fund, Order, Position, and Holding documents require an indexed
+`accountId`. The legacy `userId` field remains for compatibility with the
+existing Fund unique index and old records; authorization and portfolio reads
+use `accountId`. Existing Order, Position, and Holding documents still need a
+one-time ownership backfill. Relationships are implicit through stock `name`;
+there is no Instrument reference, Execution model, Ledger Entry model, or
 transaction definition.
 
 ## Target Domain Relationship
@@ -40,9 +44,9 @@ User
       -> Journal Entry / Trade Thesis / Goal / Trading Rule / Alert / Workspace
 ```
 
-The target relationship is proposed. A single simulated Account per User may
-be sufficient initially, but retaining `accountId` keeps future broker support
-possible.
+The User-to-Account relationship is implemented. A single simulated Account
+per User is provisioned initially; retaining `accountId` keeps future broker
+support possible.
 
 ## User
 
@@ -230,7 +234,9 @@ or another explicit consistency strategy supported by the deployment.
 
 ## Migration Order
 
-1. Add User or Account ownership to current trading records.
+1. **Application code complete:** add Account ownership to current trading
+   records. Backfill existing documents by mapping each record's legacy
+   `userId` to that User's active primary Account before restoring visibility.
 2. Introduce Instrument references.
 3. Define Order fields and legal statuses.
 4. Add Execution records.

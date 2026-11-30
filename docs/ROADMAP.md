@@ -58,6 +58,8 @@ predictable dashboard shell.
 
 **Goal:** Establish a server-authoritative security boundary.
 
+**Status:** Complete (2026-11-30).
+
 - Centralize session parsing and JWT signature/expiry validation.
 - Require an explicit production secret; remove the fallback secret.
 - Validate Server Action input on the server.
@@ -69,6 +71,9 @@ data, and action authorization does not depend on client values.
 ## Phase 3: Establish Ownership
 
 **Goal:** Prevent users from sharing one global paper account.
+
+**Status:** Application paths complete (2026-11-30); existing local portfolio
+documents still require an Account ownership backfill.
 
 - Add an Account relationship to Fund, Order, Position, and Holding.
 - Scope every read and mutation to the authenticated Account.

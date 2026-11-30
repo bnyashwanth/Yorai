@@ -1,9 +1,8 @@
-import { connectToDatabase } from "@/lib/mongodb";
 import Order from "@/models/Order";
 import Link from "next/link";
 import { Search, MoreHorizontal, Info } from "lucide-react";
 import { Types } from "mongoose";
-import { requireAuth } from "@/lib/auth";
+import { requireAuthenticatedAccount } from "@/lib/auth/session";
 type OrderRecord = {
   _id: Types.ObjectId;
   name: string;
@@ -18,12 +17,9 @@ type OrderRecord = {
 
 export const dynamic = "force-dynamic";
 export default async function OrdersPage() {
-  const session = await requireAuth();
-  const userId = session.userId;
+  const { accountId } = await requireAuthenticatedAccount();
 
-  await connectToDatabase();
-
-  const ordersData = await Order.find({ userId })
+  const ordersData = await Order.find({ accountId })
     .sort({ createdAt: -1 })
     .lean<OrderRecord[]>();
   const orders = ordersData.map((doc) => ({

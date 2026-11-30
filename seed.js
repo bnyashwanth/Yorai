@@ -1,8 +1,4 @@
 // seed.js
-// Adjust this URL if your local port/db name is different
-const url = "mongodb://localhost:27017";
-const dbName = "yorai"; 
-
 const dummyHoldings = [
   {
     name: "RELIANCE",
@@ -47,25 +43,33 @@ const dummyHoldings = [
 ];
 
 async function main() {
-  const { MongoClient } = await import("mongodb");
-  const client = new MongoClient(url);
+  const seed = await import("./scripts/seedHelpers.mjs");
+
   try {
-    await client.connect();
-    console.log("Connected to MongoDB...");
-    const db = client.db(dbName);
-    
-    // Insert into the 'holdings' collection (Mongoose automatically lowercases and pluralizes 'Holding' to 'holdings')
+    const db = await seed.connectSeedDatabase();
+    const { user, account } = await seed.ensureDevelopmentAccount(db);
     const collection = db.collection("holdings");
-    
-    // Clear old ones if any exist to prevent infinite compounding data
-    await collection.deleteMany({});
-    
-    await collection.insertMany(dummyHoldings);
-    console.log("Successfully seeded dummy holdings data!");
-  } catch (err) {
-    console.error(err);
+
+    await seed.prepareSeedCollection(
+      collection,
+      account._id,
+      process.argv.includes("--reset"),
+      "holdings"
+    );
+
+    await collection.insertMany(
+      dummyHoldings.map((holding) => ({
+        ...holding,
+        userId: user._id,
+        accountId: account._id,
+      }))
+    );
+    console.log("Seeded holdings for the development account.");
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : "Holding seed failed.");
+    process.exitCode = 1;
   } finally {
-    await client.close();
+    await seed.disconnectSeedDatabase();
   }
 }
 

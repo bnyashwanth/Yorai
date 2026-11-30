@@ -178,3 +178,24 @@ been completed:
   had no call sites. The active order modal continues to use
   `placeOrderAction`.
 - Lint and production build pass. Full JWT verification remains in Phase 2.
+
+## Phase 2 and Phase 3 Update (2026-11-30)
+
+- Sessions now require `JWT_SECRET`; issued tokens expire after seven days and
+  verification checks the HS256 signature, expiry, and User ID claim.
+- `requireAuthenticatedAccount()` verifies the session, loads the User, and
+  resolves an active Account in MongoDB. Dashboard data loaders and the trade
+  action perform this DB-backed check themselves.
+- Signup provisions an active simulated Account and an Account-scoped Fund
+  with ₹150,000 starting paper cash. Login provisions a missing Account for
+  legacy Users. An unassigned legacy Fund is attached to the User's primary
+  Account.
+- Fund, Order, Position, and Holding operations in application code are
+  scoped by `accountId`. Seed scripts create a development User and Account;
+  replacing seeded portfolio rows requires the explicit `--reset` flag and is
+  limited to that Account.
+- Existing Order, Position, and Holding documents still need a one-time
+  backfill from their legacy `userId` to the User's active primary Account.
+  Those documents remain untouched and are not shown until migrated.
+- Phase 4 Execution, Ledger Entry, and accounting consistency work remains
+  planned.
