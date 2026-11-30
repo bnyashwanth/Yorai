@@ -1,5 +1,6 @@
 import Menu from "@/components/dashboard/Menu";
 import WatchList from "@/components/dashboard/WatchList";
+import MarketIndices from "@/components/dashboard/MarketIndices";
 import OrderModal from "@/features/dashboard/watchlist/OrderModal";
 import Image from "next/image";
 import { requireAuthenticatedAccount } from "@/lib/auth/session";
@@ -18,18 +19,7 @@ export default async function DashboardLayout({
       <aside className="w-[380px] border-r border-[#eee] flex flex-col shrink-0">
         
         {/* Indices Strip */}
-        <div className="flex items-center justify-between px-6 h-[60px] border-b border-[#eee] text-[13px]">
-          <div className="flex items-center space-x-2">
-            <span className="font-medium text-[#424242]">NIFTY 50</span>
-            <span className="text-[#e53935]">22,500.50</span> {/* Using dummy red/green */}
-            <span className="text-[#9b9b9b] text-[11px]">-12.40 (-0.05%)</span>
-          </div>
-          <div className="flex items-center space-x-2">
-            <span className="font-medium text-[#424242]">SENSEX</span>
-            <span className="text-[#4caf50]">74,100.20</span>
-            <span className="text-[#9b9b9b] text-[11px]">+350.10 (0.47%)</span>
-          </div>
-        </div>
+        <MarketIndices />
 
         {/* Watchlist Component */}
         <div className="flex-1 overflow-hidden">

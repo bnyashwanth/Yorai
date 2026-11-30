@@ -130,7 +130,9 @@ export function buildLedgerEntry(
   return { ...draft, amount: signedLedgerAmount(draft.type, draft.amount) };
 }
 
-export function reconcileAvailableCash(entries: readonly LedgerEntryRecord[]): number {
+export function reconcileAvailableCash(
+  entries: readonly Pick<LedgerEntryRecord, "type" | "amount">[]
+): number {
   const cashTypes = new Set<string>(CASH_IMPACTING_LEDGER_TYPES);
   return roundMoney(
     entries.reduce(
@@ -140,7 +142,9 @@ export function reconcileAvailableCash(entries: readonly LedgerEntryRecord[]): n
   );
 }
 
-export function reconcileUsedMargin(entries: readonly LedgerEntryRecord[]): number {
+export function reconcileUsedMargin(
+  entries: readonly Pick<LedgerEntryRecord, "type" | "amount">[]
+): number {
   return roundMoney(
     -entries.reduce(
       (total, entry) =>

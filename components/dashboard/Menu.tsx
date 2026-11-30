@@ -48,7 +48,7 @@ export default function Menu({ userName, email }: MenuProps) {
             >
               {link.name}
               {isActive && (
-                <span className="absolute bottom-0 left-0 w-full h-[2px] bg-[#f36616]" />
+                <span className="absolute bottom-0 left-0 w-full h-0.5 bg-[#f36616]" />
               )}
             </Link>
           );
@@ -68,7 +68,7 @@ export default function Menu({ userName, email }: MenuProps) {
           <span className="text-[13px] text-[#424242] font-medium">{userName}</span>
           <ChevronDown size={14} className="text-[#9b9b9b]" />
 
-          <div className="absolute top-[50px] right-0 w-48 bg-white border border-[#eee] shadow-[0_5px_15px_rgba(0,0,0,0.08)] rounded hidden group-hover:block z-50">
+          <div className="absolute top-12.5 right-0 w-48 bg-white border border-[#eee] shadow-[0_5px_15px_rgba(0,0,0,0.08)] rounded hidden group-hover:block z-50">
             <div className="p-4 border-b border-[#eee]">
               <p className="text-[13px] font-medium text-[#424242]">{userName}</p>
               <p className="text-[11px] text-[#9b9b9b]">{email}</p>

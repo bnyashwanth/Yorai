@@ -7,10 +7,11 @@
 - **Method:** Read-only inspection of source, configuration, manifests, seed
   scripts, Git history, and non-mutating lint/build checks.
 
-This document records the repository as found. It is the authoritative source
-for current implementation facts. It is not a product vision document.
+The initial sections preserve the repository as found on the audit date. The
+dated recovery updates at the end record later implementation changes and the
+remaining migration work. This is not a product vision document.
 
-## Executive Finding
+## Executive Finding at Audit Baseline
 
 Yorai is a Zerodha-inspired simulated trading terminal with a public marketing
 site and an authenticated dashboard. The repository contains a polished UI
@@ -21,7 +22,7 @@ and a simulated order mutation. Trading records are global, session guards do
 not verify JWTs, browser prices are random, new Orders do not update Holdings,
 and there is no Execution or Ledger Entry layer.
 
-## Confirmed Capabilities
+## Confirmed Capabilities at Audit Baseline
 
 - Marketing routes for home, About, Products, Pricing, Support, Login, and
   Signup.
@@ -34,7 +35,7 @@ and there is no Execution or Ledger Entry layer.
 - Seed scripts for users, funds, Orders, Holdings, and Positions.
 - Watchlist UI, buy/sell modal, simulated order action, and a Holdings chart.
 
-## Current Status
+## Status at Audit Baseline
 
 | Area | Status | Verified finding |
 | --- | --- | --- |
@@ -82,7 +83,7 @@ notifications, cancellation, and modification are visual or incomplete.
 no matching `route.ts` handler exists. The active order flow uses the feature
 order modal and `placeOrderAction` instead.
 
-## Current Trading Flow
+## Trading Flow at Audit Baseline
 
 ```text
 Hardcoded watchlist symbol
@@ -104,7 +105,7 @@ can use price `0` because no quote lookup exists.
 There is no broker, exchange, queue, fill, trade, or Execution record. Fund,
 Order, and Position writes are not atomic or concurrency-safe.
 
-## Current Market Data
+## Market Data at Audit Baseline
 
 `components/dashboard/WatchList.tsx` declares hardcoded symbols and prices. A
 browser interval applies random drift every three seconds. No REST quote API,
@@ -216,9 +217,10 @@ been completed:
 - Added authenticated JSON GET endpoints for Instrument search, quotes, OHLC,
   and market depth. Unauthenticated calls receive JSON `401`; invalid
   parameters return `400`; unknown or halted symbols return `404`.
-- Development seed setup now ensures the shared Instrument catalog. Watchlist
-  UI wiring remains deferred to Phase 5. The server-authoritative accounting
-  transaction is implemented in the Phase 4 Part 2 update below.
+- At the Phase 4 Part 1 checkpoint, development seed setup ensured the shared
+  Instrument catalog and Watchlist UI wiring remained deferred to Phase 5.
+  The server-authoritative accounting transaction is implemented in the Phase
+  4 Part 2 update below.
 
 ## Phase 4 Part 2 Update (2026-12-01)
 
@@ -240,8 +242,54 @@ been completed:
 - Added Account-scoped deposit and withdrawal services and Server Actions.
   New simulated accounts now receive an opening DEPOSIT Ledger Entry matching
   their initial paper cash.
-- The Funds and Order actions are not yet wired to dashboard controls. The
-  dashboard still reads legacy fields; Phase 5 must connect these workflows
-  and switch portfolio reporting to the target fields. Existing local Fund
-  balances without Ledger history and legacy portfolio rows need a deliberate
-  append-only/account ownership backfill before full historical reconciliation.
+- At the Phase 4 Part 2 checkpoint, the Funds and Order actions were not yet
+  wired to dashboard controls, and portfolio reporting still used legacy
+  fields. Phase 5 below records the completed wiring. Existing local Fund
+  balances without Ledger history and legacy portfolio rows still need a
+  deliberate append-only/account ownership backfill before full historical
+  reconciliation.
+
+## Phase 5 Update (2026-12-01)
+
+- Added Account-scoped portfolio readers for Holdings, active and closed MIS
+  Positions, Orders with Executions, dashboard summary, and Funds with recent
+  Ledger Entries and cash/margin reconciliation. Server simulated quotes drive
+  current values; closed MIS history is reconstructed from scoped fills.
+- Connected the dashboard Watchlist to per-Account Instrument references with
+  default equities, search/add/remove actions, quote polling, and a simulated
+  source label. The index strip also polls the simulated Market Data endpoint.
+- Connected the Order ticket to the validated MARKET/LIMIT Server Action with
+  quote reference, estimated notional/fees, and MIS/CNC product selection.
+  Orders now show open/history states, cancellation, eligible LIMIT
+  modification, rejection reasons, and Execution details. Open MIS Positions
+  provide a quick-exit action.
+- Connected Funds controls to deposit/withdrawal actions and show the recent
+  append-only Ledger plus reconciliation differences. Seeded new Funds now
+  receive a matching opening DEPOSIT Ledger Entry.
+- Validation at the initial Phase 5 checkpoint completed: `npm test`,
+  `npm run lint`, and `npm run build` passed. The later MVP Quality Gate update
+  below records database-backed coverage. Existing local
+  portfolio documents without `accountId` and Funds without an opening Ledger
+  Entry still require deliberate migrations; they are not automatically
+  rewritten by these readers.
+
+## MVP Quality Gate Update (2026-12-01)
+
+- Added an isolated integration runner using `mongodb-memory-server-core` and
+  a MongoDB 7.0.14 single-node `wiredTiger` replica set. The runner injects its
+  temporary URI into the test process, runs suites serially, then stops the
+  replica set. It does not load `.env.local` or connect to a developer database.
+- `npm test` now passes 20 unit tests and 11 database-backed integration tests.
+  Coverage includes missing, forged, and expired sessions; explicit
+  `JWT_SECRET` enforcement; DB-backed User/Account resolution and opening
+  deposit; Account isolation; invalid and underfunded Orders; CNC/MIS fills;
+  holds, reservations, cancellation, modification; cash and margin
+  reconciliation; Ledger immutability; and transaction rollback.
+- Integration tests confirm that MongoDB replica-set transactions are used.
+  They also exposed and fixed a missing Holding `reservedQuantity` field and
+  paise rounding residue in repeated Fund deltas. Money updates now round
+  atomically in MongoDB update pipelines.
+- `README.md` now documents the current system, all ten Mongoose models,
+  environment setup, safe seed behavior, test commands, and planned phases.
+- The legacy Account ownership and opening-ledger backfills remain pending for
+  local MongoDB documents created before the Account model and Ledger flow.

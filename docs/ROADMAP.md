@@ -112,6 +112,9 @@ existing local Fund history and portfolio ownership still need backfills.
 
 **Goal:** Connect the reliable foundation to the dashboard workflow.
 
+**Status:** Complete (2026-12-01). The terminal uses Account-scoped portfolio
+services and persistent Watchlist actions with deterministic simulated quotes.
+
 - Persist Account-owned Watchlists and implement the Instrument search UI.
 - Connect the dashboard Watchlist UI to the existing catalog and Market Data
   API.
@@ -121,12 +124,18 @@ existing local Fund history and portfolio ownership still need backfills.
   Account data.
 - Connect the Funds page to its deposit and withdrawal actions.
 
-**Exit criteria:** A user can search, watch, research, place an Order, receive
-an Execution, inspect Portfolio state, and manage eligible Orders.
+**Exit criteria:** Met for the simulated terminal. A user can search and manage
+a Watchlist, place an Order, inspect Executions and portfolio state, and
+manage eligible Orders. Unit and database-backed integration tests now cover
+the auth boundary, Account isolation, order lifecycle, accounting
+reconciliation, append-only Ledger behavior, and replica-set transactions.
+Real market data remains future work.
 
 ## Phase 6: Personal Intelligence
 
 **Goal:** Capture the user's decision process.
+
+**Status:** Planned.
 
 - Add Journal Entries linked to trading events.
 - Add Trade Theses, Goals, and Trading Rules.
@@ -138,6 +147,8 @@ raw Orders and Positions.
 ## Phase 7: Command Center
 
 **Goal:** Prioritize what matters to the user now.
+
+**Status:** Planned.
 
 - Aggregate Portfolio changes, open risk, Orders, Alerts, rules, Journal
   tasks, Goals, and Market Radar signals.
@@ -151,6 +162,8 @@ opening every individual trading page.
 
 **Goal:** Add explanation and review over structured personal data.
 
+**Status:** Planned.
+
 - Ground the AI Assistant in Account-owned Orders, Executions, Journal
   Entries, Theses, Goals, Rules, and Analytics.
 - Add Trade Replay and behavioral analysis only when history supports it.
@@ -163,7 +176,10 @@ stock picker or source of financial state.
 
 **Goal:** Prepare the system for real users and future integrations.
 
-- Add authorization, accounting, and critical-flow end-to-end tests.
+**Status:** Partial. Unit and replica-set-backed integration coverage is
+implemented; production observability and operational hardening remain.
+
+- Add browser-level end-to-end tests for critical user flows.
 - Add structured logs, error tracking, metrics, and audit trails.
 - Add rate limiting, retry behavior, and database monitoring.
 - Document deployment, secrets, and Realtime behavior.

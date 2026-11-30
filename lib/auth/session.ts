@@ -66,6 +66,10 @@ export async function getCurrentSession(): Promise<SessionClaims | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get("yorai_session")?.value;
 
+  return getSessionFromCookieValue(token);
+}
+
+export function getSessionFromCookieValue(token?: string): SessionClaims | null {
   return token ? verifySessionToken(token) : null;
 }
 
@@ -91,34 +95,44 @@ async function ensureFundForAccount(
     return legacyFund;
   }
 
-  return runInTransaction(async (session) => {
-    const [fund] = await Fund.create(
-      [
-        {
-          userId,
-          accountId,
-          availableMargin: STARTING_PAPER_CASH,
-          usedMargin: 0,
-          availableCash: STARTING_PAPER_CASH,
-          openingBalance: STARTING_PAPER_CASH,
-          payin: 0,
-        },
-      ],
-      session ? { session } : {}
-    );
+  const fundId = new Types.ObjectId();
+  try {
+    return await runInTransaction(async (session) => {
+      const [fund] = await Fund.create(
+        [
+          {
+            _id: fundId,
+            userId,
+            accountId,
+            availableMargin: STARTING_PAPER_CASH,
+            usedMargin: 0,
+            availableCash: STARTING_PAPER_CASH,
+            openingBalance: STARTING_PAPER_CASH,
+            payin: 0,
+          },
+        ],
+        session ? { session } : {}
+      );
 
-    const openingEntry = buildLedgerEntry({
-      accountId,
-      type: "DEPOSIT",
-      amount: STARTING_PAPER_CASH,
-      currency: "INR",
-      referenceType: "FUND",
-      referenceId: fund._id,
-      description: "Initial simulated account cash",
+      const openingEntry = buildLedgerEntry({
+        accountId,
+        type: "DEPOSIT",
+        amount: STARTING_PAPER_CASH,
+        currency: "INR",
+        referenceType: "FUND",
+        referenceId: fund._id,
+        description: "Initial simulated account cash",
+      });
+      await LedgerEntry.create([openingEntry], session ? { session } : {});
+      return fund;
     });
-    await LedgerEntry.create([openingEntry], session ? { session } : {});
-    return fund;
-  });
+  } catch (error) {
+    // The transaction helper may use a standalone development database without
+    // transactions; clean up a partial Fund if its opening entry could not be
+    // appended.
+    await Fund.deleteOne({ _id: fundId, userId, accountId });
+    throw error;
+  }
 }
 
 export async function ensureActiveAccountForUser(userId: Types.ObjectId) {
@@ -151,9 +165,9 @@ export async function ensureActiveAccountForUser(userId: Types.ObjectId) {
   }
 }
 
-export async function requireAuthenticatedAccount(): Promise<AuthenticatedAccount> {
-  const session = await getCurrentSession();
-
+export async function resolveAuthenticatedAccount(
+  session: SessionClaims | null
+): Promise<AuthenticatedAccount> {
   if (!session) {
     throw new AuthenticationError();
   }
@@ -195,4 +209,8 @@ export async function requireAuthenticatedAccount(): Promise<AuthenticatedAccoun
     console.error("Authenticated account lookup failed.");
     throw new AuthenticationServiceError();
   }
+}
+
+export async function requireAuthenticatedAccount(): Promise<AuthenticatedAccount> {
+  return resolveAuthenticatedAccount(await getCurrentSession());
 }

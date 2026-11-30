@@ -36,16 +36,18 @@ Discover -> Research -> Decide -> Execute -> Monitor -> Review -> Learn
 | Marketing site | Present | Home, About, Products, Pricing, Support, Login, Signup routes. |
 | Signup and login | Present | Validated Server Actions, bcrypt hashes, expiring JWTs with explicit `JWT_SECRET`, and active Account provisioning. |
 | Logout | Present | Server Action clears the session cookie. |
-| Dashboard routes | Partial | Overview, Orders, Holdings, Positions, Funds, Apps, Profile. |
+| Dashboard routes | Present | Overview, Orders, Holdings, Positions, Funds, Apps, and Profile use the authenticated terminal shell. |
 | Dashboard shell | Present | Dashboard routes share one terminal layout with navigation and Watchlist. |
-| Account ownership | Partial | Dashboard reads and trade writes are scoped to the authenticated `accountId`; existing records need a backfill. |
-| Orders | Partial | Server-priced MARKET/LIMIT Orders, cancellation, modification, rejection, and fill handling are account-scoped; dashboard lifecycle controls remain pending. |
-| Positions | Partial | MIS fills update Account-scoped Position target and legacy fields; the dashboard still reads legacy fields. |
-| Holdings | Partial | CNC fills update Account-scoped Holding target and legacy fields; legacy records still need backfill. |
-| Funds | Partial | Deposit, withdrawal, hold, release, fill, and P&L updates are account-scoped; Funds page controls remain unwired. |
+| Account ownership | Partial | New dashboard reads and trade writes are scoped to the authenticated `accountId`; pre-existing records still need a backfill. |
+| Orders | Present (Simulated) | Server-priced MARKET/LIMIT Orders, open/history views, cancellation, modification, rejection reasons, and Execution details are account-scoped. |
+| Positions | Present (Simulated) | Account-scoped MIS positions use simulated quotes; closed MIS cycles are reconstructed from scoped Executions. |
+| Holdings | Present (Simulated) | Account-scoped CNC holdings use server quote valuation and P&L calculations. |
+| Funds | Present (Simulated) | Deposit and withdrawal controls, recent append-only Ledger Entries, cash/margin reconciliation, and account-scoped balances are connected. |
+| Watchlist | Present (Simulated) | Per-Account Instrument list with a default catalog, search/add/remove actions, and simulated quote polling. |
 | Instrument catalog | Present | Shared 18-equity and two-index catalog is ensured in MongoDB without overwriting existing entries. |
 | Market Data API | Present (Simulated) | Authenticated Instrument search, quote, OHLC, and five-level market-depth routes use a replaceable server provider. |
 | Execution and Ledger | Present (Simulated) | Immediate fills create Executions; signed append-only Ledger Entries record cash and realized P&L. |
+| Automated backend coverage | Present | 20 unit tests and 11 database-backed integration tests cover sessions, Account isolation, order lifecycle, Ledger reconciliation, append-only writes, and replica-set transactions. |
 | Charts | Partial | Holdings chart uses Chart.js; historical Market Data is absent. |
 | Support | Partial | UI exists; ticket persistence is not confirmed. |
 
@@ -53,8 +55,8 @@ Discover -> Research -> Decide -> Execute -> Monitor -> Review -> Learn
 
 | Feature | Status | Limitation |
 | --- | --- | --- |
-| Watchlist prices | Simulated | The existing UI still uses browser-side random drift; server simulator API is available but not wired into the UI. |
-| Indices | Simulated | The server API simulates `NIFTY 50` and `SENSEX`; current dashboard values remain local until the Phase 5 UI wiring. |
+| Watchlist prices | Simulated | Quotes poll the deterministic server simulator; they are not exchange prices. |
+| Indices | Simulated | Dashboard `NIFTY 50` and `SENSEX` values poll the deterministic server simulator. |
 | Order fills | Simulated | Marketable Orders fill at deterministic server quotes; resting LIMIT Orders hold funds or reserve shares until modified or cancelled. There is no background matching loop or exchange. |
 | Portfolio history | Simulated | Seed data is not a complete accounting history. |
 | Profile data | Present | Profile shows the authenticated User and active Account details. |
@@ -69,14 +71,9 @@ Discover -> Research -> Decide -> Execute -> Monitor -> Review -> Learn
 ## Missing Features
 
 - One-time backfill of legacy trading records to an Account.
-- Instrument search UI and Watchlist persistence/wiring.
-- Dashboard controls for Order cancellation/modification and Execution details.
-- Funds page controls for the deposit and withdrawal Server Actions.
-- Dashboard portfolio reads derived from target fields and Executions.
 - Realtime/exchange Market Data; the current quote, OHLC, and depth API is simulated.
-- Consistent Holdings, Positions, Funds, and P&L derived from Executions.
 - Functional notifications and support tickets.
-- Database-backed integration coverage for transaction and lifecycle flows.
+- One-time append-only ledger baseline and Account ownership backfills for legacy local MongoDB documents.
 
 ## MVP
 
@@ -84,7 +81,7 @@ The first reliable MVP should include:
 
 - Verified sessions and Account-scoped data.
 - A deterministic server-side Market Data simulator.
-- Instrument search and a usable Watchlist.
+- Instrument search and a persistent, Account-owned Watchlist.
 - Validated MARKET and LIMIT Orders.
 - Order lifecycle and separate Executions.
 - Consistent Funds, Positions, Holdings, P&L, and Ledger Entries.

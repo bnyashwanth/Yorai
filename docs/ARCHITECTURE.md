@@ -22,7 +22,7 @@ Browser
   |-- marketing pages
   |-- dashboard pages
   |-- Zustand UI state
-  |-- browser-side watchlist simulation
+  |-- Watchlist search and quote polling
   v
 Next.js App Router
   |-- Server Components
@@ -58,10 +58,12 @@ app/
   (marketing)/              Public pages
   (dashboard)/              Dashboard routes and layouts
   api/market/               Authenticated Market Data endpoints
-  actions/                  Authentication and trade Server Actions
+  actions/                  Authentication, trading, Funds, Watchlist Actions
 lib/trading/                Validation, accounting, Funds, Orders, transactions
+lib/portfolio/              Account-scoped valuation and read services
+lib/watchlist/              Watchlist validation and persistence services
 components/                 Shared marketing and dashboard UI
-features/                   Incomplete watchlist feature pieces
+features/                   Order ticket UI
 lib/market-data/            Catalog, deterministic simulator, API DTOs
 models/                     User, Account, trading, market, and audit records
 lib/mongodb.ts              Cached Mongoose connection
@@ -85,18 +87,19 @@ the single terminal shell in `app/(dashboard)/layout.tsx`.
 
 ## Rendering
 
-Dashboard pages query MongoDB during server rendering. `WatchList.tsx` and
-the active order modal are Client Components. The watchlist stores hardcoded
-symbols and prices locally and applies random drift on a three-second timer.
-The authenticated `/api/market/*` handlers provide a separate server-side
-simulated data boundary; the existing watchlist UI has not been rewired to it.
-Server state is not cached through React Query or an equivalent library.
+Dashboard pages use Account-scoped portfolio services during server rendering.
+`WatchList.tsx`, market indices, order and funds controls, and order/position
+tables are Client Components. Watchlist symbols are persisted per Account;
+simulated quotes come from authenticated Market Data routes. Polling refreshes
+the Watchlist and indices every four seconds. Server state is not cached
+through React Query or an equivalent library.
 
 ## Client State
 
-Zustand currently stores selected symbol, selected order type, and order modal
-state. It is not authoritative for authentication, Account data, Orders,
-Executions, Positions, Holdings, Funds, or Market Data.
+Zustand currently stores selected symbol and side, modal open state, and the
+initial local product and quantity for the Order ticket. It is not authoritative
+for authentication, Account data, Orders, Executions, Positions, Holdings,
+Funds, or Market Data.
 
 ## Server Actions
 
@@ -109,9 +112,11 @@ protected data access.
 `app/actions/trade.ts` exposes `placeOrderAction`, `cancelOrderAction`, and
 `modifyOrderAction`; each resolves the active Account and delegates to
 `lib/trading/order-service.ts`. `app/actions/funds.ts` exposes deposit and
-withdrawal actions backed by `lib/trading/fund-service.ts`. Actions ignore
-client prices, return safe typed responses, and revalidate affected dashboard
-routes. Funds actions exist but the Funds page controls are not wired to them.
+withdrawal actions backed by `lib/trading/fund-service.ts`. Watchlist Server
+Actions derive the Account from the session and persist Instrument references.
+Actions ignore client prices, return safe typed responses, and revalidate
+affected dashboard routes. The Funds controls call the deposit and withdrawal
+actions.
 
 ## Database Layer
 
@@ -124,6 +129,13 @@ service writes Executions, append-only Ledger Entries, Funds, and the matching
 Holding or Position together in a MongoDB transaction where supported. Legacy
 portfolio records still need Account and Instrument backfills.
 
+The test runner starts an isolated MongoDB 7.0.14 single-node `wiredTiger`
+replica set, sets `MONGODB_URI` only in the test child process, and runs tests
+serially. This exercises real MongoDB transaction commit and rollback
+behavior without using `.env.local`. The deterministic test provider implements
+the same `MarketDataProvider` contract as the application simulator. The
+current suite runs 20 unit tests and 11 database-backed integration tests.
+
 ## Authentication
 
 The current flow stores an expiring JWT in an HTTP-only `yorai_session` cookie.
@@ -134,8 +146,8 @@ Actions and Server Components enforce the DB-backed Account check themselves.
 
 ## Authorization
 
-Dashboard data loaders and the trade Server Action derive the current User and
-active Account on the server and scope Fund, Order, Position, and Holding
+Dashboard data loaders and trade, funds, and Watchlist Server Actions derive
+the current User and active Account on the server and scope Account-owned
 operations by `accountId`. Client input cannot select an Account. Existing
 documents without `accountId` remain inaccessible until migrated.
 
@@ -154,11 +166,16 @@ Watchlist symbol
   -> path revalidation
 ```
 
+The Watchlist, market index strip, and Order modal read authenticated simulated
+quotes. The modal sends side, quantity, order type, and product intent; server
+services still validate these values and choose the execution price.
+
 Marketable Orders fill immediately at the current simulated quote. Nonmarketable
 LIMIT buys hold cash and nonmarketable LIMIT sells reserve inventory. Open
-Orders can be cancelled or modified by account-scoped actions. This is a
-simulated execution engine; it has no exchange order queue or background
-matching loop. The dashboard still lacks Order lifecycle controls.
+Orders can be cancelled or modified by account-scoped actions. The dashboard
+shows open and historical Orders, cancellation and eligible LIMIT modification
+controls, rejection reasons, and Execution details. This is a simulated
+execution engine; it has no exchange order queue or background matching loop.
 
 ## Market Data
 
@@ -174,8 +191,8 @@ resolves the session and active Account before returning JSON; API requests
 receive JSON `401` responses rather than route redirects. Input validation
 returns `400`, and unknown or halted instruments return `404`.
 
-The current Watchlist UI still uses its browser-side random timer. Connecting
-it to the new API is deferred to Phase 5.
+The dashboard Watchlist and index strip poll the simulated quote endpoint.
+Prices remain deterministic simulator output, not live exchange prices.
 
 ## Realtime
 
@@ -186,8 +203,12 @@ ownership, update delivery, cleanup, reconnection, and error behavior.
 ## Portfolio
 
 The trading service updates legacy dashboard fields and target fields on
-Holdings and Positions. The dashboard still reads its legacy fields and does
-not yet derive portfolio views from Executions. The target portfolio flow is:
+Holdings and Positions. `lib/portfolio/service.ts` reads account-owned
+Holdings, open and reconstructed closed MIS Positions, Orders, Executions,
+Funds, and Ledger Entries. It derives server quote valuations and cash/margin
+reconciliation. Closed MIS cycles are reconstructed from scoped Execution
+history because a fully closed Position row is removed by the trade service.
+The portfolio flow is:
 
 ```text
 Order -> Execution -> Ledger Entry -> Funds -> Position/Holding -> Analytics
@@ -261,9 +282,11 @@ microservices as a prerequisite for the MVP.
 5. **Phase 4 Part 2 complete:** validate server-side Orders, price from the
    deterministic simulator, and write Executions, signed Ledger Entries,
    Funds, Positions, and Holdings in one transaction where supported.
-6. **Phase 5 pending:** wire Watchlist, Funds, Order lifecycle, and portfolio
-   views to the server services and authoritative models.
-7. Backfill legacy Account-owned portfolio records before switching readers.
+6. **Phase 5 complete:** wire persistent Watchlist, simulated quote polling,
+   Order lifecycle controls, account portfolio views, and Funds actions to the
+   server services.
+7. Backfill legacy Account-owned portfolio records and legacy Funds without
+   opening Ledger Entries before relying on complete historical reconciliation.
 8. Add Journal, Analytics, Command Center, and AI capabilities after the
    trading data is trustworthy.
 
@@ -284,3 +307,6 @@ Financial writes use MongoDB transactions. A standalone MongoDB server is
 allowed to use a warned non-atomic fallback only in development and test;
 production throws if transactions are unsupported. The development fallback
 is intended for local iteration, not production accounting guarantees.
+Fund deltas use MongoDB update pipelines that round resulting balances to
+paise. The integration gate checks rollback, Account scoping, Ledger
+reconciliation, and append-only behavior against a replica set.

@@ -37,6 +37,12 @@ const HoldingSchema = new Schema(
       min: Number.MIN_VALUE,
     },
 
+    reservedQuantity: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
     averageCost: {
       type: Number,
       min: Number.MIN_VALUE,

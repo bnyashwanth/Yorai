@@ -5,7 +5,7 @@ import Account from "@/models/Account";
 import Fund from "@/models/Fund";
 import LedgerEntry from "@/models/LedgerEntry";
 import { buildLedgerEntry } from "./accounting.ts";
-import { roundMoney } from "./money.ts";
+import { roundMoney, roundedMoneyDeltaPipeline } from "./money.ts";
 import { TradingValidationError, validateFundAmount } from "./validation.ts";
 import { runInTransaction } from "./transaction.ts";
 import { TradingServiceError } from "./errors.ts";
@@ -65,14 +65,8 @@ async function depositFundsInSession(
   const fund = await requireFund(accountId, session);
   const updatedFund = await Fund.findOneAndUpdate(
     { _id: fund._id, accountId },
-    {
-      $inc: {
-        availableCash: amount,
-        availableMargin: amount,
-        payin: amount,
-      },
-    },
-    { ...transactionOptions(session), new: true }
+    roundedMoneyDeltaPipeline({ availableCash: amount, availableMargin: amount, payin: amount }),
+    { ...transactionOptions(session), returnDocument: "after", updatePipeline: true }
   );
   if (!updatedFund) {
     throw new TradingServiceError("Funds could not be updated.", "FUND_UPDATE_FAILED");
@@ -99,14 +93,8 @@ async function withdrawFundsInSession(
       availableCash: { $gte: amount },
       availableMargin: { $gte: amount },
     },
-    {
-      $inc: {
-        availableCash: -amount,
-        availableMargin: -amount,
-        payout: amount,
-      },
-    },
-    { ...transactionOptions(session), new: true }
+    roundedMoneyDeltaPipeline({ availableCash: -amount, availableMargin: -amount, payout: amount }),
+    { ...transactionOptions(session), returnDocument: "after", updatePipeline: true }
   );
   if (!updatedFund) {
     throw new TradingServiceError("Insufficient available cash for this withdrawal.", "INSUFFICIENT_FUNDS");

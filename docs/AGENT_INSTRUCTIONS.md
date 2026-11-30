@@ -41,12 +41,13 @@ Security
 ```
 
 Phase 1 Stabilize, Phase 2 Secure, and Phase 3 Establish Ownership completed
-on 2026-11-30. Phase 4 Part 1 completed on 2026-12-01: target trading models,
-a deterministic server Market Data provider, and authenticated read-only API
-routes are present. The next mission is Phase 4 Part 2: implement the
-server-authoritative Execution and accounting flow. Dashboard Watchlist wiring
-remains Phase 5, and legacy portfolio records still need Account and
-Instrument backfills.
+on 2026-11-30. Phase 4 Build Trading Foundation completed on 2026-12-01 with
+server-authoritative simulated execution and accounting. Phase 5 Complete
+Trading Terminal completed on 2026-12-01 with Account-scoped portfolio views,
+persistent Watchlists, and connected Order and Funds controls. The next phase
+is Phase 6 Personal Intelligence. Existing local portfolio records still need
+Account and Instrument backfills, and legacy Funds without opening Ledger
+Entries need a deliberate baseline migration.
 
 ## Authentication and Authorization
 
@@ -93,10 +94,10 @@ consistency strategy for related writes.
 
 ## Market Data
 
-The current browser-side random price movement is Simulated demo behavior. Do
-not spread it through the application. Future pricing must use a replaceable
-server-side simulator or provider boundary. Realtime and broker integrations
-are Planned and must not be implied by UI behavior.
+Browser-side random price movement was removed from the terminal. Future
+pricing must use the replaceable server-side simulator or provider boundary.
+Realtime and broker integrations are Planned and must not be implied by UI
+behavior.
 
 ## Code Structure
 
