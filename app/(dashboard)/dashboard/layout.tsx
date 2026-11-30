@@ -1,4 +1,4 @@
-import TopBar from "@/components/dashboard/TopBar";
+// import TopBar from "@/components/dashboard/TopBar";
 import WatchList from "@/components/dashboard/WatchList";
 
 export default function DashboardLayout({
@@ -8,12 +8,12 @@ export default function DashboardLayout({
 }) {
   return (
     <div className="h-screen flex flex-col bg-white">
-      <TopBar />
+      {/* <TopBar /> */}
 
       <div className="flex flex-1 overflow-hidden">
-        <aside className="w-[320px] border-r border-[#eee]">
+        {/* <aside className="w-[320px] border-r border-[#eee]">
           <WatchList />
-        </aside>
+        </aside> */}
 
         <main className="flex-1 overflow-y-auto p-8">
           {children}
