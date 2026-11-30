@@ -1,211 +1,179 @@
 "use client";
 
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { calculateTradeFees, roundMoney } from "@/lib/trading/money";
 import { useUiStore } from "@/store/ui-store";
-import { useState } from "react";
 import { placeOrderAction } from "@/app/actions/trade";
-import { RefreshCw } from "lucide-react";
 
-type OrderCategory = "MARKET" | "LIMIT" | "SL" | "SL-M";
+type OrderType = "MARKET" | "LIMIT";
+type Quote = { symbol: string; lastPrice: number; exchange: "NSE" | "BSE"; timestamp: string };
+
+function formatCurrency(value: number): string {
+  return `₹${value.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
 
 export default function OrderModal() {
-  const { isOrderModalOpen, selectedSymbol, orderType, closeOrderModal } = useUiStore();
-  
-  // Form State
-  const [qty, setQty] = useState<number>(1);
-  const [price, setPrice] = useState<number>(0.0);
-  const [productType, setProductType] = useState<"MIS" | "CNC">("MIS");
-  const [orderCategory, setOrderCategory] = useState<OrderCategory>("LIMIT");
-  
-  // Submission State
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
+  const isOpen = useUiStore((state) => state.isOrderModalOpen);
+  const symbol = useUiStore((state) => state.selectedSymbol);
+  const side = useUiStore((state) => state.orderType);
+  const selectedProduct = useUiStore((state) => state.selectedProduct);
+  const selectedQuantity = useUiStore((state) => state.selectedQuantity);
+  const version = useUiStore((state) => state.orderModalVersion);
+  const closeOrderModal = useUiStore((state) => state.closeOrderModal);
 
-  
-  if (!isOrderModalOpen) return null;
-
-  const isBuy = orderType === 'BUY';
-  const themeColor = isBuy ? "bg-[#4184f3]" : "bg-[#df514c]";
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    setErrorMessage("");
-
-    const result = await placeOrderAction({
-      symbol: selectedSymbol,
-      qty,
-      price: orderCategory === "MARKET" ? 0 : price, // If market, price doesn't matter for the action yet
-      mode: orderType,
-    });
-
-    setIsSubmitting(false);
-
-    if (result?.error) {
-      setErrorMessage(result.error);
-    } else {
-      closeOrderModal();
-    }
-  };
+  if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-[1px]">
-      <div className="bg-white rounded shadow-2xl w-[550px] overflow-hidden flex flex-col font-sans border border-[#ddd]">
-        
-        {/* HEADER */}
-        <div className={`${themeColor} px-5 py-3 flex justify-between items-center text-white`}>
-          <div className="flex items-center space-x-3">
-            <h2 className="text-[15px] font-medium tracking-wide">
-              {orderType} {selectedSymbol}
-            </h2>
-            <span className="text-[10px] bg-black/20 px-1.5 py-0.5 rounded uppercase tracking-wider">x {qty} Qty</span>
+    <OrderModalForm
+      key={version}
+      symbol={symbol}
+      side={side}
+      initialProduct={selectedProduct}
+      initialQuantity={selectedQuantity}
+      onClose={closeOrderModal}
+    />
+  );
+}
+
+function OrderModalForm({
+  symbol,
+  side,
+  initialProduct,
+  initialQuantity,
+  onClose,
+}: {
+  symbol: string;
+  side: "BUY" | "SELL";
+  initialProduct: "MIS" | "CNC";
+  initialQuantity: number;
+  onClose: () => void;
+}) {
+  const [quantity, setQuantity] = useState(initialQuantity);
+  const [limitPrice, setLimitPrice] = useState(0);
+  const [product, setProduct] = useState<"MIS" | "CNC">(initialProduct);
+  const [type, setType] = useState<OrderType>("MARKET");
+  const [quote, setQuote] = useState<Quote | null>(null);
+  const [quoteError, setQuoteError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const userEditedPrice = useRef(false);
+
+  useEffect(() => {
+    if (!symbol) return;
+    let active = true;
+    const controller = new AbortController();
+    const refreshQuote = async () => {
+      try {
+        const response = await fetch(`/api/market/quotes?symbols=${encodeURIComponent(symbol)}`, {
+          signal: controller.signal,
+          cache: "no-store",
+        });
+        const body = (await response.json()) as { quotes?: Quote[]; error?: string };
+        if (!response.ok) throw new Error(body.error ?? "Quote unavailable.");
+        const nextQuote = body.quotes?.find((item) => item.symbol === symbol) ?? null;
+        if (!active) return;
+        setQuote(nextQuote);
+        setQuoteError(nextQuote ? "" : "No simulated quote is available for this symbol.");
+        if (nextQuote && !userEditedPrice.current) setLimitPrice(nextQuote.lastPrice);
+      } catch {
+        if (active && !controller.signal.aborted) setQuoteError("Unable to load the current simulated quote.");
+      }
+    };
+    void refreshQuote();
+    const interval = window.setInterval(() => void refreshQuote(), 4_000);
+    return () => {
+      active = false;
+      controller.abort();
+      window.clearInterval(interval);
+    };
+  }, [symbol]);
+
+  const referencePrice = type === "MARKET" ? (quote?.lastPrice ?? 0) : limitPrice;
+  const notional = Number.isSafeInteger(quantity) && quantity > 0 && referencePrice > 0
+    ? roundMoney(quantity * referencePrice)
+    : 0;
+  const estimatedFees = calculateTradeFees(notional);
+  const isBuy = side === "BUY";
+  const themeColor = isBuy ? "bg-[#4184f3]" : "bg-[#df514c]";
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setIsSubmitting(true);
+    setErrorMessage("");
+    const result = await placeOrderAction({
+      symbol,
+      quantity,
+      side,
+      orderType: type,
+      limitPrice: type === "LIMIT" ? limitPrice : undefined,
+      product,
+    });
+    setIsSubmitting(false);
+    if (!result.success) setErrorMessage(result.error ?? "Unable to place this order.");
+    else onClose();
+  }
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]">
+      <div className="flex max-h-[90vh] w-full max-w-[550px] flex-col overflow-auto rounded border border-[#ddd] bg-white font-sans shadow-2xl">
+        <div className={`${themeColor} flex items-center justify-between px-5 py-3 text-white`}>
+          <div className="flex items-center gap-3">
+            <h2 className="text-[15px] font-medium tracking-wide">{side} {symbol}</h2>
+            <span className="rounded bg-black/20 px-1.5 py-0.5 text-[10px]">{quantity} Qty</span>
           </div>
-          <div className="flex items-center space-x-4 text-xs font-medium">
-            <div className="flex space-x-3">
-              <label className="flex items-center space-x-1 cursor-pointer opacity-90 hover:opacity-100">
-                <input type="radio" name="exchange" defaultChecked className="accent-white cursor-pointer" />
-                <span>BSE</span>
-              </label>
-              <label className="flex items-center space-x-1 cursor-pointer opacity-90 hover:opacity-100">
-                <input type="radio" name="exchange" className="accent-white cursor-pointer" />
-                <span>NSE</span>
-              </label>
-            </div>
-          </div>
+          <span className="text-xs">{quote?.exchange ?? "—"}</span>
         </div>
 
-        {/* ERROR MESSAGE (If any) */}
-        {errorMessage && (
-          <div className="bg-[#fff3cd] text-[#856404] px-5 py-2 text-xs border-b border-[#ffeeba]">
-            {errorMessage}
-          </div>
-        )}
+        {errorMessage && <p role="alert" className="border-b border-[#ffeeba] bg-[#fff3cd] px-5 py-2 text-xs text-[#856404]">{errorMessage}</p>}
+        {quoteError && <p role="status" className="border-b border-[#eee] px-5 py-2 text-xs text-[#9b6500]">{quoteError}</p>}
 
-        <form onSubmit={handleSubmit} className="flex flex-col flex-1">
-          {/* TOP TABS (Static for UI Clone) */}
-          <div className="flex border-b border-[#eee] text-[11px] font-medium text-[#424242] bg-[#fbfbfb]">
-            <div className="px-5 py-2.5 border-b-2 border-[#4184f3] text-[#4184f3] cursor-pointer">Regular</div>
-            <div className="px-5 py-2.5 hover:text-[#4184f3] cursor-pointer transition-colors">Cover</div>
-            <div className="px-5 py-2.5 hover:text-[#4184f3] cursor-pointer transition-colors">AMO</div>
-            <div className="px-5 py-2.5 hover:text-[#4184f3] cursor-pointer transition-colors">Iceberg</div>
+        <form onSubmit={handleSubmit} className="flex flex-1 flex-col">
+          <div className="flex border-b border-[#eee] bg-[#fbfbfb] text-[11px] font-medium text-[#424242]">
+            <span className="border-b-2 border-[#4184f3] px-5 py-2.5 text-[#4184f3]">Regular</span>
           </div>
 
-          {/* MAIN FORM BODY */}
           <div className="p-6">
-            
-            {/* Product Type (Intraday vs Longterm) */}
-            <div className="flex space-x-8 mb-6">
-              <label className="flex items-center space-x-2 cursor-pointer group">
-                <input 
-                  type="radio" 
-                  name="product" 
-                  checked={productType === "MIS"}
-                  onChange={() => setProductType("MIS")}
-                  className={`w-4 h-4 cursor-pointer ${isBuy ? 'accent-[#4184f3]' : 'accent-[#df514c]'}`} 
-                />
-                <span className={`text-[13px] ${productType === "MIS" ? "text-[#424242]" : "text-[#9b9b9b]"} group-hover:text-[#424242] transition-colors`}>
-                  Intraday <span className="text-[10px] ml-1 opacity-70">MIS</span>
-                </span>
+            <div className="mb-6 flex gap-8">
+              {(["MIS", "CNC"] as const).map((value) => (
+                <label key={value} className="flex cursor-pointer items-center gap-2 text-[13px]">
+                  <input type="radio" name="product" value={value} checked={product === value} onChange={() => setProduct(value)} className={isBuy ? "accent-[#4184f3]" : "accent-[#df514c]"} />
+                  <span>{value === "MIS" ? "Intraday" : "Longterm"} <span className="ml-1 text-[10px] text-[#999]">{value}</span></span>
+                </label>
+              ))}
+            </div>
+
+            <div className="mb-6 grid grid-cols-2 gap-4">
+              <label className="text-[11px] text-[#9b9b9b]">Quantity
+                <input type="number" min={1} step={1} required value={quantity} onChange={(event) => setQuantity(Number(event.target.value))} disabled={isSubmitting} className="mt-1 w-full rounded border border-[#e0e0e0] px-3 py-2 text-[14px] text-[#424242] outline-none focus:border-[#4184f3]" />
               </label>
-              <label className="flex items-center space-x-2 cursor-pointer group">
-                <input 
-                  type="radio" 
-                  name="product" 
-                  checked={productType === "CNC"}
-                  onChange={() => setProductType("CNC")}
-                  className={`w-4 h-4 cursor-pointer ${isBuy ? 'accent-[#4184f3]' : 'accent-[#df514c]'}`} 
-                />
-                <span className={`text-[13px] ${productType === "CNC" ? "text-[#424242]" : "text-[#9b9b9b]"} group-hover:text-[#424242] transition-colors`}>
-                  Longterm <span className="text-[10px] ml-1 opacity-70">CNC</span>
-                </span>
+              <label className="text-[11px] text-[#9b9b9b]">Limit price
+                <input type="number" min={0.05} step={0.05} required={type === "LIMIT"} value={type === "MARKET" ? quote?.lastPrice ?? "" : limitPrice || ""} onChange={(event) => { userEditedPrice.current = true; setLimitPrice(Number(event.target.value)); }} disabled={isSubmitting || type === "MARKET"} placeholder={quote ? quote.lastPrice.toFixed(2) : "Loading quote"} className="mt-1 w-full rounded border border-[#e0e0e0] px-3 py-2 text-[14px] text-[#424242] outline-none focus:border-[#4184f3] disabled:bg-[#f5f5f5]" />
               </label>
             </div>
 
-            {/* Inputs Grid */}
-            <div className="grid grid-cols-3 gap-4 mb-6">
-              {/* QTY Input */}
-              <div className="relative">
-                <label className="block text-[11px] text-[#9b9b9b] mb-1">Qty.</label>
-                <input 
-                  type="number" 
-                  value={qty}
-                  onChange={(e) => setQty(Number(e.target.value))}
-                  min="1"
-                  className="w-full border border-[#e0e0e0] rounded px-3 py-1.5 text-[15px] text-[#424242] focus:border-[#4184f3] focus:outline-none transition-colors"
-                  disabled={isSubmitting}
-                />
-              </div>
-
-              {/* Price Input */}
-              <div className="relative">
-                <label className="block text-[11px] text-[#9b9b9b] mb-1">Price</label>
-                <input 
-                  type="number" 
-                  step="0.05"
-                  value={orderCategory === "MARKET" ? 0 : price}
-                  onChange={(e) => setPrice(Number(e.target.value))}
-                  className={`w-full border border-[#e0e0e0] rounded px-3 py-1.5 text-[15px] text-[#424242] focus:border-[#4184f3] focus:outline-none transition-colors ${orderCategory === "MARKET" ? "bg-[#f5f5f5] text-[#9b9b9b]" : ""}`}
-                  disabled={isSubmitting || orderCategory === "MARKET"}
-                />
-              </div>
-
-              {/* Trigger Price (Disabled visually for demo) */}
-              <div className="relative">
-                <label className="block text-[11px] text-[#9b9b9b] mb-1">Trigger price</label>
-                <input 
-                  type="number" 
-                  value="0"
-                  readOnly
-                  className="w-full border border-[#e0e0e0] bg-[#f5f5f5] rounded px-3 py-1.5 text-[15px] text-[#9b9b9b] cursor-not-allowed focus:outline-none"
-                />
-              </div>
-            </div>
-
-            {/* Order Category (Market/Limit) */}
-            <div className="flex space-x-6 border-t border-[#eee] pt-6">
-              {["MARKET", "LIMIT", "SL", "SL-M"].map((type) => (
-                <label key={type} className="flex items-center space-x-2 cursor-pointer group">
-                  <input 
-                    type="radio" 
-                    name="orderType"
-                    checked={orderCategory === type}
-                    onChange={() => setOrderCategory(type as OrderCategory)}
-                    className={`w-4 h-4 cursor-pointer ${isBuy ? 'accent-[#4184f3]' : 'accent-[#df514c]'}`} 
-                  />
-                  <span className={`text-[12px] uppercase ${orderCategory === type ? "text-[#424242]" : "text-[#9b9b9b]"} group-hover:text-[#424242] transition-colors`}>
-                    {type}
-                  </span>
+            <div className="flex gap-6 border-t border-[#eee] pt-5">
+              {(["MARKET", "LIMIT"] as const).map((value) => (
+                <label key={value} className="flex cursor-pointer items-center gap-2 text-[12px]">
+                  <input type="radio" name="orderType" checked={type === value} onChange={() => setType(value)} className={isBuy ? "accent-[#4184f3]" : "accent-[#df514c]"} />
+                  <span>{value}</span>
                 </label>
               ))}
             </div>
           </div>
 
-          {/* FOOTER */}
-          <div className="bg-[#f9f9f9] border-t border-[#eee] px-6 py-4 flex justify-between items-center mt-auto">
-            <div className="flex items-center space-x-2 text-[13px] text-[#424242]">
-              <span>Margin required <span className="font-medium text-[#387ed1]">₹{(qty * (orderCategory === "MARKET" ? 0 : price)).toLocaleString("en-IN")}</span></span>
-              <RefreshCw size={12} className="text-[#9b9b9b] cursor-pointer hover:text-[#424242]" />
+          <div className="mt-auto flex items-center justify-between border-t border-[#eee] bg-[#f9f9f9] px-6 py-4">
+            <div className="text-[12px] text-[#424242]">
+              <div>Est. value <b className="text-[#387ed1]">{formatCurrency(notional)}</b></div>
+              <div className="mt-1 text-[10px] text-[#888]">Estimated fees {formatCurrency(estimatedFees)} · Simulated quote</div>
             </div>
-            
-            <div className="flex items-center space-x-3">
-              <button 
-                type="button"
-                onClick={closeOrderModal}
-                className="px-5 py-2 text-[13px] font-medium text-[#424242] border border-[#e0e0e0] rounded hover:bg-white hover:border-[#424242] transition-all"
-                disabled={isSubmitting}
-              >
-                Cancel
-              </button>
-              <button 
-                type="submit"
-                className={`px-8 py-2 text-[13px] font-medium text-white rounded shadow-sm hover:shadow transition-all ${themeColor} disabled:opacity-70`}
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? "..." : orderType}
+            <div className="flex items-center gap-3">
+              <button type="button" onClick={onClose} disabled={isSubmitting} className="rounded border border-[#e0e0e0] px-5 py-2 text-[13px] font-medium text-[#424242] hover:bg-white">Cancel</button>
+              <button type="submit" disabled={isSubmitting || (type === "LIMIT" && (!Number.isFinite(limitPrice) || limitPrice <= 0))} className={`${themeColor} rounded px-8 py-2 text-[13px] font-medium text-white shadow-sm disabled:opacity-60`}>
+                {isSubmitting ? "Submitting…" : side}
               </button>
             </div>
           </div>
         </form>
-
       </div>
     </div>
   );

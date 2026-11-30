@@ -1,156 +1,78 @@
-import Holding from "@/models/Holding";
-import VerticalGraph from "@/components/dashboard/VerticalGraph"; // <-- Import the chart
-import { Types } from "mongoose";
+import VerticalGraph from "@/components/dashboard/VerticalGraph";
 import { requireAuthenticatedAccount } from "@/lib/auth/session";
+import { getAccountHoldings } from "@/lib/portfolio/service";
 
-type HoldingRecord = {
-  _id: Types.ObjectId;
-  name: string;
-  qty: number;
-  avg: number;
-  price: number;
-  net: string;
-  day: string;
-};
-
-// Force dynamic rendering so it always fetches fresh data on reload
 export const dynamic = "force-dynamic";
+
+function money(value: number) {
+  return value.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
 
 export default async function HoldingsPage() {
   const { accountId } = await requireAuthenticatedAccount();
-
-  const holdingsData = await Holding.find({ accountId }).lean<HoldingRecord[]>();
-  // Clean up the _id property for React rendering
-  const holdings = holdingsData.map((doc) => ({
-    ...doc,
-    _id: doc._id.toString(),
-  }));
-
-  // 2. Calculate Dashboard Totals
-  let totalInvestment = 0;
-  let totalCurrentValue = 0;
-
-  holdings.forEach((stock) => {
-    totalInvestment += stock.avg * stock.qty;
-    totalCurrentValue += stock.price * stock.qty;
-  });
-
-  const totalPnl = totalCurrentValue - totalInvestment;
+  const holdings = await getAccountHoldings(accountId);
+  const totalInvestment = holdings.reduce((sum, holding) => sum + holding.averageCost * holding.quantity, 0);
+  const totalCurrentValue = holdings.reduce((sum, holding) => sum + holding.marketValue, 0);
+  const totalPnl = holdings.reduce((sum, holding) => sum + holding.unrealizedPnL, 0);
   const pnlPercentage = totalInvestment > 0 ? (totalPnl / totalInvestment) * 100 : 0;
   const isPnlPositive = totalPnl >= 0;
-
-  // 3. Prepare Chart Data for Chart.js
   const chartData = {
-    labels: holdings.map((stock) => stock.name),
-    datasets: [
-      {
-        label: "Stock Price",
-        data: holdings.map((stock) => stock.price),
-        backgroundColor: "rgba(255, 99, 132, 0.5)",
-      },
-    ],
+    labels: holdings.map((holding) => holding.symbol),
+    datasets: [{
+      label: "Market value (₹)",
+      data: holdings.map((holding) => holding.marketValue),
+      backgroundColor: "rgba(56, 126, 209, 0.55)",
+    }],
   };
 
   return (
     <div className="bg-white pb-10">
-      <h2 className="text-[22px] font-medium text-[#424242] mb-6">
-        Holdings ({holdings.length})
-      </h2>
+      <h2 className="mb-2 text-[22px] font-medium text-[#424242]">Holdings ({holdings.length})</h2>
+      <p className="mb-6 text-xs text-[#999]">Live simulated valuation from account holdings.</p>
 
-      {/* Holdings Table */}
-      <div className="overflow-x-auto border border-[#eee] rounded-md">
-        <table className="w-full text-sm text-left text-[#424242]">
-          <thead className="text-xs text-[#9b9b9b] uppercase bg-[#fbfbfb] border-b border-[#eee]">
+      <div className="overflow-x-auto rounded-md border border-[#eee]">
+        <table className="w-full text-left text-sm text-[#424242]">
+          <thead className="border-b border-[#eee] bg-[#fbfbfb] text-xs uppercase text-[#9b9b9b]">
             <tr>
-              <th className="px-6 py-4 font-normal">Instrument</th>
-              <th className="px-6 py-4 font-normal text-right">Qty.</th>
-              <th className="px-6 py-4 font-normal text-right">Avg. cost</th>
-              <th className="px-6 py-4 font-normal text-right">LTP</th>
-              <th className="px-6 py-4 font-normal text-right">Cur. val</th>
-              <th className="px-6 py-4 font-normal text-right">P&L</th>
-              <th className="px-6 py-4 font-normal text-right">Net chg.</th>
-              <th className="px-6 py-4 font-normal text-right">Day chg.</th>
+              <th className="px-4 py-4 font-normal">Instrument</th>
+              <th className="px-4 py-4 text-right font-normal">Qty.</th>
+              <th className="px-4 py-4 text-right font-normal">Avg. cost</th>
+              <th className="px-4 py-4 text-right font-normal">LTP</th>
+              <th className="px-4 py-4 text-right font-normal">Cur. val</th>
+              <th className="px-4 py-4 text-right font-normal">P&L</th>
+              <th className="px-4 py-4 text-right font-normal">Net chg.</th>
             </tr>
           </thead>
           <tbody>
             {holdings.length === 0 ? (
-              <tr>
-                <td colSpan={8} className="px-6 py-12 text-center text-[#9b9b9b]">
-                  No holdings found.
+              <tr><td colSpan={7} className="px-6 py-12 text-center text-[#9b9b9b]">No holdings found.</td></tr>
+            ) : holdings.map((holding) => (
+              <tr key={holding.id} className="border-b border-[#eee] hover:bg-[#fbfbfb]">
+                <td className="px-4 py-3">
+                  <div className="font-medium">{holding.symbol}</div>
+                  <div className="text-[10px] text-[#999]">{holding.name} · {holding.quoteSource === "SIMULATED" ? "Simulated quote" : "Stored price fallback"}</div>
                 </td>
+                <td className="px-4 py-3 text-right">{holding.quantity}</td>
+                <td className="px-4 py-3 text-right">{money(holding.averageCost)}</td>
+                <td className="px-4 py-3 text-right">{money(holding.lastPrice)}</td>
+                <td className="px-4 py-3 text-right">{money(holding.marketValue)}</td>
+                <td className={`px-4 py-3 text-right ${holding.unrealizedPnL >= 0 ? "text-[#4caf50]" : "text-[#e53935]"}`}>{holding.unrealizedPnL >= 0 ? "+" : ""}{money(holding.unrealizedPnL)}</td>
+                <td className={`px-4 py-3 text-right ${holding.pnlPercent >= 0 ? "text-[#4caf50]" : "text-[#e53935]"}`}>{holding.pnlPercentLabel}</td>
               </tr>
-            ) : (
-              holdings.map((stock) => {
-                const curValue = stock.price * stock.qty;
-                const pnl = curValue - stock.avg * stock.qty;
-                const isPositive = pnl >= 0;
-
-                return (
-                  <tr key={stock._id} className="border-b border-[#eee] hover:bg-[#fbfbfb] transition-colors">
-                    <td className="px-6 py-4 font-medium">{stock.name}</td>
-                    <td className="px-6 py-4 text-right">{stock.qty}</td>
-                    <td className="px-6 py-4 text-right">
-                      {stock.avg.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      {stock.price.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      {curValue.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
-                    </td>
-                    <td className={`px-6 py-4 text-right ${isPositive ? "text-[#4caf50]" : "text-[#e53935]"}`}>
-                      {isPositive ? "+" : ""}
-                      {pnl.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
-                    </td>
-                    <td className={`px-6 py-4 text-right ${stock.net.includes("-") ? "text-[#e53935]" : "text-[#4caf50]"}`}>
-                      {stock.net}
-                    </td>
-                    <td className={`px-6 py-4 text-right ${stock.day.includes("-") ? "text-[#e53935]" : "text-[#4caf50]"}`}>
-                      {stock.day}
-                    </td>
-                  </tr>
-                );
-              })
-            )}
+            ))}
           </tbody>
         </table>
       </div>
 
-      {/* Portfolio Summary Strip */}
-      <div className="flex justify-between items-center mt-8 pt-6 border-t border-[#eee]">
-        <div className="flex gap-16">
-          <div>
-            <p className="text-xs text-[#9b9b9b] mb-1">Total investment</p>
-            <p className="text-[22px] font-medium text-[#424242]">
-              {totalInvestment.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
-            </p>
-          </div>
-          <div>
-            <p className="text-xs text-[#9b9b9b] mb-1">Current value</p>
-            <p className="text-[22px] font-medium text-[#424242]">
-              {totalCurrentValue.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
-            </p>
-          </div>
+      <div className="mt-8 flex flex-wrap justify-between gap-8 border-t border-[#eee] pt-6">
+        <div className="flex flex-wrap gap-12">
+          <div><p className="mb-1 text-xs text-[#9b9b9b]">Total investment</p><p className="text-[20px] font-medium">₹{money(totalInvestment)}</p></div>
+          <div><p className="mb-1 text-xs text-[#9b9b9b]">Current value</p><p className="text-[20px] font-medium">₹{money(totalCurrentValue)}</p></div>
         </div>
-
-        <div className="text-right">
-          <p className="text-xs text-[#9b9b9b] mb-1">Total P&L</p>
-          <div className={`text-[22px] font-medium ${isPnlPositive ? "text-[#4caf50]" : "text-[#e53935]"}`}>
-            {isPnlPositive ? "+" : ""}
-            {totalPnl.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
-            <span className="text-sm ml-2 font-normal">
-              ({isPnlPositive ? "+" : ""}{pnlPercentage.toFixed(2)}%)
-            </span>
-          </div>
-        </div>
+        <div className="text-right"><p className="mb-1 text-xs text-[#9b9b9b]">Unrealized P&L</p><p className={`text-[20px] font-medium ${isPnlPositive ? "text-[#4caf50]" : "text-[#e53935]"}`}>{isPnlPositive ? "+" : ""}₹{money(totalPnl)} <span className="text-sm font-normal">({isPnlPositive ? "+" : ""}{pnlPercentage.toFixed(2)}%)</span></p></div>
       </div>
 
-      {/* Render the Vertical Graph */}
-      {holdings.length > 0 && (
-        <div className="mt-8">
-          <VerticalGraph data={chartData} />
-        </div>
-      )}
+      {holdings.length > 0 && <VerticalGraph data={chartData} />}
     </div>
   );
 }

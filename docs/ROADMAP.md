@@ -112,6 +112,9 @@ existing local Fund history and portfolio ownership still need backfills.
 
 **Goal:** Connect the reliable foundation to the dashboard workflow.
 
+**Status:** Complete (2026-12-01). The terminal uses Account-scoped portfolio
+services and persistent Watchlist actions with deterministic simulated quotes.
+
 - Persist Account-owned Watchlists and implement the Instrument search UI.
 - Connect the dashboard Watchlist UI to the existing catalog and Market Data
   API.
@@ -121,8 +124,10 @@ existing local Fund history and portfolio ownership still need backfills.
   Account data.
 - Connect the Funds page to its deposit and withdrawal actions.
 
-**Exit criteria:** A user can search, watch, research, place an Order, receive
-an Execution, inspect Portfolio state, and manage eligible Orders.
+**Exit criteria:** Met for the simulated terminal. A user can search and manage
+a Watchlist, place an Order, inspect Executions and portfolio state, and
+manage eligible Orders. Real market data and database-backed integration
+coverage remain future work.
 
 ## Phase 6: Personal Intelligence
 

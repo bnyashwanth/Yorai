@@ -16,41 +16,24 @@ async function main() {
       throw new Error("Email cannot be empty.");
     }
 
-    const amountInput = (await rl.question("Enter fund amount: ")).trim();
-    const amount = Number(amountInput);
-
-    if (!Number.isFinite(amount) || amount < 0) {
-      throw new Error("Please enter a valid non-negative amount.");
+    const { user, account } = await seed.ensureDevelopmentAccount(db, email);
+    const fund = await db.collection("funds").findOne({ accountId: account._id });
+    if (!fund) {
+      throw new Error("The development account has no Fund record.");
     }
 
-    const { user, account } = await seed.ensureDevelopmentAccount(db, email);
-    const now = new Date();
-
-    await db.collection("funds").updateOne(
-      { accountId: account._id },
-      {
-        $set: {
-          availableMargin: amount,
-          usedMargin: 0,
-          availableCash: amount,
-          openingBalance: amount,
-          payin: 0,
-          updatedAt: now,
-        },
-        $setOnInsert: {
-          userId: user._id,
-          accountId: account._id,
-          createdAt: now,
-        },
-      },
-      { upsert: true }
-    );
+    const openingDeposit = await db.collection("ledgerentries").findOne({
+      accountId: account._id,
+      type: "DEPOSIT",
+      referenceType: "FUND",
+      referenceId: fund._id,
+      description: "Initial simulated account cash",
+    });
 
     console.log(
-      `Fund balance updated for the development account: ₹${amount.toLocaleString(
-        "en-IN",
-        { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-      )}`
+      openingDeposit
+        ? `Verified the existing simulated Fund for ${user.email}; its opening ledger entry is present.`
+        : `Verified the existing simulated Fund for ${user.email}. Legacy Funds without an opening ledger entry were left unchanged.`
     );
   } catch (error) {
     console.error(error instanceof Error ? error.message : "Fund seed failed.");

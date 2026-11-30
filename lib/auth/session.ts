@@ -91,34 +91,44 @@ async function ensureFundForAccount(
     return legacyFund;
   }
 
-  return runInTransaction(async (session) => {
-    const [fund] = await Fund.create(
-      [
-        {
-          userId,
-          accountId,
-          availableMargin: STARTING_PAPER_CASH,
-          usedMargin: 0,
-          availableCash: STARTING_PAPER_CASH,
-          openingBalance: STARTING_PAPER_CASH,
-          payin: 0,
-        },
-      ],
-      session ? { session } : {}
-    );
+  const fundId = new Types.ObjectId();
+  try {
+    return await runInTransaction(async (session) => {
+      const [fund] = await Fund.create(
+        [
+          {
+            _id: fundId,
+            userId,
+            accountId,
+            availableMargin: STARTING_PAPER_CASH,
+            usedMargin: 0,
+            availableCash: STARTING_PAPER_CASH,
+            openingBalance: STARTING_PAPER_CASH,
+            payin: 0,
+          },
+        ],
+        session ? { session } : {}
+      );
 
-    const openingEntry = buildLedgerEntry({
-      accountId,
-      type: "DEPOSIT",
-      amount: STARTING_PAPER_CASH,
-      currency: "INR",
-      referenceType: "FUND",
-      referenceId: fund._id,
-      description: "Initial simulated account cash",
+      const openingEntry = buildLedgerEntry({
+        accountId,
+        type: "DEPOSIT",
+        amount: STARTING_PAPER_CASH,
+        currency: "INR",
+        referenceType: "FUND",
+        referenceId: fund._id,
+        description: "Initial simulated account cash",
+      });
+      await LedgerEntry.create([openingEntry], session ? { session } : {});
+      return fund;
     });
-    await LedgerEntry.create([openingEntry], session ? { session } : {});
-    return fund;
-  });
+  } catch (error) {
+    // The transaction helper may use a standalone development database without
+    // transactions; clean up a partial Fund if its opening entry could not be
+    // appended.
+    await Fund.deleteOne({ _id: fundId, userId, accountId });
+    throw error;
+  }
 }
 
 export async function ensureActiveAccountForUser(userId: Types.ObjectId) {

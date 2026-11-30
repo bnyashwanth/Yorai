@@ -144,7 +144,7 @@ export async function ensureDevelopmentAccount(db, email = process.env.SEED_USER
       );
     } else {
       const now = new Date();
-      await funds.insertOne({
+      const result = await funds.insertOne({
         userId: user._id,
         accountId: account._id,
         availableMargin: STARTING_PAPER_CASH,
@@ -155,6 +155,21 @@ export async function ensureDevelopmentAccount(db, email = process.env.SEED_USER
         createdAt: now,
         updatedAt: now,
       });
+      try {
+        await db.collection("ledgerentries").insertOne({
+          accountId: account._id,
+          type: "DEPOSIT",
+          amount: STARTING_PAPER_CASH,
+          currency: "INR",
+          referenceType: "FUND",
+          referenceId: result.insertedId,
+          description: "Initial simulated account cash",
+          createdAt: now,
+        });
+      } catch (error) {
+        await funds.deleteOne({ _id: result.insertedId, accountId: account._id });
+        throw error;
+      }
     }
   }
 

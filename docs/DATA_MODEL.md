@@ -19,10 +19,10 @@ The repository currently contains these Mongoose models:
 | Account | `userId`, `name`, `type`, `baseCurrency`, `status`, timestamps. Signup creates an active simulated Account. | Present |
 | Instrument | Platform catalog with unique symbol, exchange/type, currency, base price, tick/lot sizes, and status. | Present |
 | Fund | `accountId`, legacy `userId`, cash/margin balances, `payout`, `realizedPnL`, `charges`, timestamps. Reads are Account-scoped. | Partial |
-| Order | Legacy fields remain; target Instrument, symbol, side, quantity/fill, reserved quantity/amount, order type, execution price, rejection, and submission fields are written by the trading service. | Present; dashboard lifecycle controls pending |
+| Order | Legacy fields remain; target Instrument, symbol, side, quantity/fill, reserved quantity/amount, order type, execution price, rejection, and submission fields are written by the trading service. | Present; dashboard includes lifecycle controls and executions |
 | Execution | Account-owned simulated fill record with Order/Instrument references, symbol, side, quantity, price, fees, source, and execution time. | Present; simulated |
-| Position | Legacy fields remain and are synchronized with target Instrument, symbol, quantity, reservation, average price, P&L, and last price fields by MIS fills. | Present; dashboard still reads legacy fields |
-| Holding | Legacy fields remain and are synchronized with target Instrument, symbol, quantity, reservation, average cost, current price, market value, and P&L fields by CNC fills. | Present; dashboard still reads legacy fields |
+| Position | Legacy fields remain and are synchronized with target Instrument, symbol, quantity, reservation, average price, P&L, and last price fields by MIS fills. | Present; dashboard uses account-scoped valuations and Execution history |
+| Holding | Legacy fields remain and are synchronized with target Instrument, symbol, quantity, reservation, average cost, current price, market value, and P&L fields by CNC fills. | Present; dashboard uses account-scoped valuations |
 | LedgerEntry | Account-owned signed financial event with polymorphic reference, immutable creation time, and append-only writers. | Present |
 | Watchlist | One Account-owned list of Instrument references. | Present |
 
@@ -191,9 +191,12 @@ Holding
 Both are derived from Executions and must not become unrelated sources of
 truth for the same quantity.
 
-The trading service writes both target fields and legacy display fields while
-the dashboard continues to read the legacy fields. CNC Orders update Holdings;
-MIS Orders update Positions. Sells can use only unreserved quantity.
+The trading service writes both target fields and legacy display fields. CNC
+Orders update Holdings; MIS Orders update Positions. Sells can use only
+unreserved quantity. The dashboard reads account-scoped service DTOs and uses
+the deterministic simulator to value open inventory. Fully closed MIS rows
+are reconstructed from the Account's MIS Order executions because the active
+Position is removed after the close.
 
 ## Fund and Ledger Entry
 
@@ -239,8 +242,10 @@ second time.
 ## Watchlist
 
 The current `Watchlist` schema stores one Account-owned list of Instrument
-ObjectIds. A unique `accountId` index allows one list per Account. The existing
-client Watchlist is not yet connected to this collection.
+ObjectIds. A unique `accountId` index allows one list per Account. Server
+Actions initialize a default list from the equity catalog, search active
+equities, and add/remove Instrument references. The client polls authenticated
+simulated quotes; quote and Watchlist state are not authoritative client data.
 
 ## Deterministic Market Data
 
@@ -310,10 +315,10 @@ or another explicit consistency strategy supported by the deployment.
 4. **Part 2 complete:** validate and execute simulated MARKET/LIMIT Orders;
    append Executions and signed Ledger events; update Funds and inventory;
    support scoped cancellation and modification; and expose Funds actions.
-5. Backfill legacy Fund opening balances and Account-owned Order, Position,
+5. **Phase 5 complete:** connect dashboard controls and views to Account-scoped
+   services, persistent Watchlists, simulated quotes, and the Funds Ledger.
+6. Backfill legacy Fund opening balances and Account-owned Order, Position,
    and Holding rows before relying on complete historical reconciliation.
-6. Phase 5 must connect dashboard controls and views to these services and
-   target fields before adding personal intelligence entities.
 
 Do not perform a destructive migration until the development database and seed
 workflow are understood.
