@@ -1,0 +1,22 @@
+[
+  { "symbol": "INFY", "name": "Infosys Limited", "exchange": "NSE", "type": "EQUITY", "currency": "INR", "basePrice": 1580, "tickSize": 0.05, "lotSize": 1, "status": "ACTIVE" },
+  { "symbol": "ONGC", "name": "Oil and Natural Gas Corporation Limited", "exchange": "NSE", "type": "EQUITY", "currency": "INR", "basePrice": 245, "tickSize": 0.05, "lotSize": 1, "status": "ACTIVE" },
+  { "symbol": "TCS", "name": "Tata Consultancy Services Limited", "exchange": "NSE", "type": "EQUITY", "currency": "INR", "basePrice": 3800, "tickSize": 0.05, "lotSize": 1, "status": "ACTIVE" },
+  { "symbol": "KPITTECH", "name": "KPIT Technologies Limited", "exchange": "NSE", "type": "EQUITY", "currency": "INR", "basePrice": 1200, "tickSize": 0.05, "lotSize": 1, "status": "ACTIVE" },
+  { "symbol": "QUICKHEAL", "name": "Quick Heal Technologies Limited", "exchange": "NSE", "type": "EQUITY", "currency": "INR", "basePrice": 550, "tickSize": 0.05, "lotSize": 1, "status": "ACTIVE" },
+  { "symbol": "WIPRO", "name": "Wipro Limited", "exchange": "NSE", "type": "EQUITY", "currency": "INR", "basePrice": 260, "tickSize": 0.05, "lotSize": 1, "status": "ACTIVE" },
+  { "symbol": "M&M", "name": "Mahindra and Mahindra Limited", "exchange": "NSE", "type": "EQUITY", "currency": "INR", "basePrice": 3200, "tickSize": 0.05, "lotSize": 1, "status": "ACTIVE" },
+  { "symbol": "RELIANCE", "name": "Reliance Industries Limited", "exchange": "NSE", "type": "EQUITY", "currency": "INR", "basePrice": 1480, "tickSize": 0.05, "lotSize": 1, "status": "ACTIVE" },
+  { "symbol": "HUL", "name": "Hindustan Unilever Limited", "exchange": "NSE", "type": "EQUITY", "currency": "INR", "basePrice": 2450, "tickSize": 0.05, "lotSize": 1, "status": "ACTIVE" },
+  { "symbol": "HDFCBANK", "name": "HDFC Bank Limited", "exchange": "NSE", "type": "EQUITY", "currency": "INR", "basePrice": 970, "tickSize": 0.05, "lotSize": 1, "status": "ACTIVE" },
+  { "symbol": "ICICIBANK", "name": "ICICI Bank Limited", "exchange": "NSE", "type": "EQUITY", "currency": "INR", "basePrice": 1450, "tickSize": 0.05, "lotSize": 1, "status": "ACTIVE" },
+  { "symbol": "SBIN", "name": "State Bank of India", "exchange": "NSE", "type": "EQUITY", "currency": "INR", "basePrice": 950, "tickSize": 0.05, "lotSize": 1, "status": "ACTIVE" },
+  { "symbol": "TATAMOTORS", "name": "Tata Motors Limited", "exchange": "NSE", "type": "EQUITY", "currency": "INR", "basePrice": 680, "tickSize": 0.05, "lotSize": 1, "status": "ACTIVE" },
+  { "symbol": "LT", "name": "Larsen and Toubro Limited", "exchange": "NSE", "type": "EQUITY", "currency": "INR", "basePrice": 3600, "tickSize": 0.05, "lotSize": 1, "status": "ACTIVE" },
+  { "symbol": "ITC", "name": "ITC Limited", "exchange": "NSE", "type": "EQUITY", "currency": "INR", "basePrice": 410, "tickSize": 0.05, "lotSize": 1, "status": "ACTIVE" },
+  { "symbol": "BHARTIARTL", "name": "Bharti Airtel Limited", "exchange": "NSE", "type": "EQUITY", "currency": "INR", "basePrice": 1980, "tickSize": 0.05, "lotSize": 1, "status": "ACTIVE" },
+  { "symbol": "AXISBANK", "name": "Axis Bank Limited", "exchange": "NSE", "type": "EQUITY", "currency": "INR", "basePrice": 1200, "tickSize": 0.05, "lotSize": 1, "status": "ACTIVE" },
+  { "symbol": "MARUTI", "name": "Maruti Suzuki India Limited", "exchange": "NSE", "type": "EQUITY", "currency": "INR", "basePrice": 12000, "tickSize": 0.05, "lotSize": 1, "status": "ACTIVE" },
+  { "symbol": "NIFTY 50", "name": "NIFTY 50", "exchange": "NSE", "type": "INDEX", "currency": "INR", "basePrice": 24000, "tickSize": 0.05, "lotSize": 1, "status": "ACTIVE" },
+  { "symbol": "SENSEX", "name": "S&P BSE SENSEX", "exchange": "BSE", "type": "INDEX", "currency": "INR", "basePrice": 78000, "tickSize": 0.05, "lotSize": 1, "status": "ACTIVE" }
+]

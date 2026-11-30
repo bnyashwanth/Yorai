@@ -1,8 +1,12 @@
 import bcrypt from "bcryptjs";
 import dotenv from "dotenv";
 import mongoose from "mongoose";
+import { createRequire } from "node:module";
 
 dotenv.config({ path: ".env.local" });
+
+const require = createRequire(import.meta.url);
+const defaultInstrumentCatalog = require("../lib/market-data/catalog-data.json");
 
 export const STARTING_PAPER_CASH = 150_000;
 
@@ -22,10 +26,47 @@ export async function connectSeedDatabase() {
   return mongoose.connection.db;
 }
 
+export async function ensureInstrumentCatalog(db) {
+  const instruments = db.collection("instruments");
+  await instruments.createIndex({ symbol: 1 }, { unique: true });
+
+  await Promise.all(
+    defaultInstrumentCatalog.map(async (instrument) => {
+      const now = new Date();
+
+      try {
+        await instruments.updateOne(
+          { symbol: instrument.symbol },
+          {
+            $setOnInsert: {
+              ...instrument,
+              createdAt: now,
+              updatedAt: now,
+            },
+          },
+          { upsert: true }
+        );
+      } catch (error) {
+        if (error?.code !== 11000) {
+          throw error;
+        }
+
+        const existingInstrument = await instruments.findOne({ symbol: instrument.symbol });
+
+        if (!existingInstrument) {
+          throw error;
+        }
+      }
+    })
+  );
+}
+
 export async function ensureDevelopmentAccount(db, email = process.env.SEED_USER_EMAIL) {
   if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     throw new Error("Set SEED_USER_EMAIL or provide a valid email address.");
   }
+
+  await ensureInstrumentCatalog(db);
 
   const normalizedEmail = email.trim().toLowerCase();
   const users = db.collection("users");

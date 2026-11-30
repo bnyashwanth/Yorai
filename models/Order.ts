@@ -6,7 +6,6 @@ const OrderSchema = new Schema(
       type: Schema.Types.ObjectId,
       ref: "Account",
       required: true,
-      index: true,
     },
     userId: {
       type: Schema.Types.ObjectId,
@@ -17,6 +16,72 @@ const OrderSchema = new Schema(
 
     name: {
       type: String,
+      required: true,
+      trim: true,
+    },
+
+    instrumentId: {
+      type: Schema.Types.ObjectId,
+      ref: "Instrument",
+    },
+
+    symbol: {
+      type: String,
+      uppercase: true,
+      trim: true,
+    },
+
+    side: {
+      type: String,
+      enum: ["BUY", "SELL"],
+    },
+
+    quantity: {
+      type: Number,
+      min: Number.MIN_VALUE,
+    },
+
+    filledQuantity: {
+      type: Number,
+      min: 0,
+    },
+
+    reservedQuantity: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    orderType: {
+      type: String,
+      enum: ["MARKET", "LIMIT", "STOP", "STOP_LIMIT"],
+      default: "MARKET",
+      required: true,
+    },
+
+    limitPrice: {
+      type: Number,
+      min: Number.MIN_VALUE,
+    },
+
+    triggerPrice: {
+      type: Number,
+      min: Number.MIN_VALUE,
+    },
+
+    averageExecutionPrice: {
+      type: Number,
+      min: 0,
+    },
+
+    rejectionReason: {
+      type: String,
+      trim: true,
+    },
+
+    submittedAt: {
+      type: Date,
+      default: Date.now,
       required: true,
     },
 
@@ -38,7 +103,15 @@ const OrderSchema = new Schema(
 
     status: {
       type: String,
-      enum: ["COMPLETED", "REJECTED", "OPEN", "CANCELLED"],
+      enum: [
+        "CREATED",
+        "OPEN",
+        "PARTIALLY_FILLED",
+        "FILLED",
+        "COMPLETED",
+        "REJECTED",
+        "CANCELLED",
+      ],
       default: "COMPLETED",
     },
 
@@ -56,6 +129,9 @@ const OrderSchema = new Schema(
   },
   { timestamps: true }
 );
+
+OrderSchema.index({ accountId: 1, createdAt: -1 });
+OrderSchema.index({ accountId: 1, status: 1 });
 
 const Order = models.Order || mongoose.model("Order", OrderSchema);
 

@@ -32,8 +32,10 @@ Next.js App Router
 Mongoose -> MongoDB
 ```
 
-There is no confirmed REST API layer, broker integration, Market Data
+There is no general REST API layer, broker integration, external Market Data
 provider, WebSocket server, Execution service, or background job system.
+Authenticated Market Data route handlers and a deterministic server-side
+simulator provide the internal Market Data boundary.
 
 ## Technology Stack
 
@@ -41,7 +43,7 @@ provider, WebSocket server, Execution service, or background job system.
 | --- | --- |
 | Framework | Next.js 16.2.6 App Router |
 | UI | React 19.2.4 and TypeScript |
-| Styling | Tailwind CSS 4.2.4 and PostCSS |
+| Styling | Tailwind CSS 4.3.5 and PostCSS |
 | Client state | Zustand in `store/ui-store.ts` |
 | Database | MongoDB through Mongoose 9.7.0 |
 | Authentication | bcryptjs, JWT signing, and an HTTP-only cookie |
@@ -55,10 +57,12 @@ provider, WebSocket server, Execution service, or background job system.
 app/
   (marketing)/              Public pages
   (dashboard)/              Dashboard routes and layouts
+  api/market/               Authenticated Market Data endpoints
   actions/                  Authentication and trade Server Actions
 components/                 Shared marketing and dashboard UI
 features/                   Incomplete watchlist feature pieces
-models/                     User, Fund, Order, Position, Holding
+lib/market-data/            Catalog, deterministic simulator, API DTOs
+models/                     User, Account, trading, market, and audit records
 lib/mongodb.ts              Cached Mongoose connection
 store/ui-store.ts           Client modal and selection state
 public/                     Marketing assets
@@ -83,6 +87,8 @@ the single terminal shell in `app/(dashboard)/layout.tsx`.
 Dashboard pages query MongoDB during server rendering. `WatchList.tsx` and
 the active order modal are Client Components. The watchlist stores hardcoded
 symbols and prices locally and applies random drift on a three-second timer.
+The authenticated `/api/market/*` handlers provide a separate server-side
+simulated data boundary; the existing watchlist UI has not been rewired to it.
 Server state is not cached through React Query or an equivalent library.
 
 ## Client State
@@ -107,11 +113,13 @@ completed immediately, and does not create an Execution or Ledger Entry.
 
 ## Database Layer
 
-The current model set is `User`, `Account`, `Fund`, `Order`, `Position`, and
-`Holding`. Fund, Order, Position, and Holding schemas require indexed
-`accountId` fields. Dashboard reads and trade mutations use the active
-Account resolved from the verified session. Legacy records still need an
-explicit backfill before they appear under those scoped queries.
+The current model set includes `User`, `Account`, `Instrument`, `Fund`,
+`Order`, `Execution`, `Position`, `Holding`, `LedgerEntry`, and `Watchlist`.
+The simulator inserts missing default Instruments without overwriting
+existing catalog entries. Fund, Order, Position, Holding, Execution,
+LedgerEntry, and Watchlist schemas carry Account ownership. The execution and
+accounting models are not yet written by the trade action. Legacy records
+still need an explicit backfill before they appear under Account-scoped reads.
 
 ## Authentication
 
@@ -149,9 +157,20 @@ server-authoritative quote lookup. Holdings are not updated by new orders.
 
 ## Market Data
 
-Current Market Data is Simulated in the browser. Symbols and initial prices are
-hardcoded, then random drift is applied locally. There is no provider, quote
-API, historical OHLC source, market-depth service, or persistence layer.
+`lib/market-data/` defines a replaceable `MarketDataProvider` and a
+`DeterministicMarketDataSimulator`. Its 20-Instrument catalog is ensured in
+MongoDB using insert-only upserts. Prices are bounded and tick-aligned, and
+quotes, OHLC candles, and five-level depth are reproducible for a supplied
+time. The values are simulated and are not exchange prices.
+
+The authenticated GET endpoints are `/api/market/instruments`,
+`/api/market/quotes`, `/api/market/ohlc`, and `/api/market/depth`. Each
+resolves the session and active Account before returning JSON; API requests
+receive JSON `401` responses rather than route redirects. Input validation
+returns `400`, and unknown or halted instruments return `404`.
+
+The current Watchlist UI still uses its browser-side random timer. Connecting
+it to the new API is deferred to Phase 5.
 
 ## Realtime
 
@@ -231,7 +250,10 @@ microservices as a prerequisite for the MVP.
 3. **Complete in application code:** scope Fund, Order, Position, and Holding
    queries and mutations to `accountId`; backfill existing documents before
    restoring their dashboard visibility.
-4. Define Instrument, Execution, and Ledger Entry boundaries.
-5. Make simulated pricing and accounting server-authoritative and consistent.
+4. **Phase 4 Part 1 complete:** add Instrument, Execution, Ledger Entry, and
+   Watchlist schemas; backward-compatible target fields and indexes; and the
+   deterministic Market Data provider and authenticated API.
+5. **Phase 4 Part 2 pending:** write Orders, Executions, Ledger Entries, Funds,
+   Positions, and Holdings as one consistent server-authoritative operation.
 6. Complete terminal workflows, then add Journal, Analytics, Command Center,
    and AI capabilities.

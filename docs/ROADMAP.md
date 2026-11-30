@@ -86,11 +86,17 @@ documents still require an Account ownership backfill.
 
 **Goal:** Make simulated trading financially consistent.
 
-- Define Instrument, Order, Execution, Position, Holding, Fund, and Ledger
-  Entry responsibilities.
-- Define legal Order state transitions.
+**Status:** Part 1 complete (2026-12-01); Part 2 pending.
+
+- **Part 1 complete:** define the Instrument catalog, Execution and Ledger
+  Entry schemas, backward-compatible Order/Position/Holding/Fund fields, and
+  Account Watchlist schema.
+- **Part 1 complete:** provide deterministic server Market Data and
+  authenticated read-only Instrument, quote, OHLC, and depth API routes.
+- **Part 2 pending:** define legal Order state transitions and the accounting
+  consistency strategy.
 - Start with validated MARKET and LIMIT Orders.
-- Make pricing server-authoritative through a deterministic simulator.
+- Route order pricing through the deterministic simulator.
 - Apply Execution, Funds, Position, Holding, and Ledger Entry changes as one
   logical accounting operation.
 - Reject invalid sells and insufficient funds.
@@ -102,8 +108,9 @@ Funds, Position or Holding, P&L, and Ledger state.
 
 **Goal:** Connect the reliable foundation to the dashboard workflow.
 
-- Persist user-owned Watchlists and implement Instrument search.
-- Add quote, OHLC, volume, and deterministic depth boundaries.
+- Persist Account-owned Watchlists and implement the Instrument search UI.
+- Connect the dashboard Watchlist UI to the existing catalog and Market Data
+  API.
 - Complete Order ticket validation and confirmation.
 - Add open Order history, cancellation, modification, and Execution details.
 - Derive Holdings, Positions, Funds, exposure, and P&L from authoritative

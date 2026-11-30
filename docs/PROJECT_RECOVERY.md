@@ -199,3 +199,23 @@ been completed:
   Those documents remain untouched and are not shown until migrated.
 - Phase 4 Execution, Ledger Entry, and accounting consistency work remains
   planned.
+
+## Phase 4 Part 1 Update (2026-12-01)
+
+- Added platform-level `Instrument` catalog records, Account-owned `Execution`
+  and append-only `LedgerEntry` schemas, and one-per-Account `Watchlist` schema.
+- Extended Order, Position, Holding, and Fund with backward-compatible target
+  domain fields and indexes. Legacy dashboard fields and trade action behavior
+  remain active; the execution/accounting engine is not implemented.
+- Added a shared default catalog of 18 NSE equities plus `NIFTY 50` and
+  `SENSEX`. Market Data inserts missing instruments only and does not overwrite
+  existing catalog rows.
+- Added a replaceable server `MarketDataProvider` backed by deterministic
+  simulated quotes, OHLC candles, and five-level market depth. Supplied time
+  values produce repeatable, bounded, tick-aligned output.
+- Added authenticated JSON GET endpoints for Instrument search, quotes, OHLC,
+  and market depth. Unauthenticated calls receive JSON `401`; invalid
+  parameters return `400`; unknown or halted symbols return `404`.
+- Development seed setup now ensures the shared Instrument catalog. Watchlist
+  UI wiring and the authoritative Order/Execution/Ledger/Fund/Position/Holding
+  transaction are deferred to Phase 5 and Phase 4 Part 2, respectively.

@@ -43,6 +43,9 @@ Discover -> Research -> Decide -> Execute -> Monitor -> Review -> Learn
 | Positions | Partial | The trade action mutates Account-scoped Positions; Phase 4 accounting work remains. |
 | Holdings | Partial | Account-scoped seeded Holdings are displayed but are not updated by new Orders. |
 | Funds | Partial | Signup provisions a Fund and reads/mutations are scoped to the active Account. |
+| Instrument catalog | Present | Shared 18-equity and two-index catalog is ensured in MongoDB without overwriting existing entries. |
+| Market Data API | Present (Simulated) | Authenticated Instrument search, quote, OHLC, and five-level market-depth routes use a replaceable server provider. |
+| Execution and Ledger schemas | Partial | Account-owned models and indexes exist; the trade action does not write them yet. |
 | Charts | Partial | Holdings chart uses Chart.js; historical Market Data is absent. |
 | Support | Partial | UI exists; ticket persistence is not confirmed. |
 
@@ -50,8 +53,8 @@ Discover -> Research -> Decide -> Execute -> Monitor -> Review -> Learn
 
 | Feature | Status | Limitation |
 | --- | --- | --- |
-| Watchlist prices | Simulated | Hardcoded instruments and browser-side random drift. |
-| Indices | Simulated | Values are hardcoded or locally simulated. |
+| Watchlist prices | Simulated | The existing UI still uses browser-side random drift; server simulator API is available but not wired into the UI. |
+| Indices | Simulated | The server API simulates `NIFTY 50` and `SENSEX`; current dashboard values remain local until the Phase 5 UI wiring. |
 | Order fills | Simulated | Orders are marked completed without an Execution layer. |
 | Portfolio history | Simulated | Seed data is not a complete accounting history. |
 | Profile data | Present | Profile shows the authenticated User and active Account details. |
@@ -65,14 +68,14 @@ Discover -> Research -> Decide -> Execute -> Monitor -> Review -> Learn
 ## Missing Features
 
 - One-time backfill of legacy trading records to an Account.
-- Instrument catalog and functional search/filtering.
-- Execution and fill records.
-- Ledger Entries and atomic portfolio accounting.
+- Instrument search UI and Watchlist persistence/wiring.
+- Execution and fill engine that writes the new Execution model.
+- Ledger Entries and atomic portfolio accounting writers.
 - Order cancellation, modification, and complete lifecycle handling.
-- Server-authoritative quotes, historical OHLC, Realtime, and market depth.
+- Realtime/exchange Market Data; the current quote, OHLC, and depth API is simulated.
 - Consistent Holdings, Positions, Funds, and P&L derived from Executions.
-- Functional notifications, support tickets, Funds actions, and profile data.
-- Test infrastructure and automated authorization/accounting coverage.
+- Functional notifications, support tickets, and Funds actions.
+- Automated authentication, authorization, execution, and accounting coverage.
 
 ## MVP
 

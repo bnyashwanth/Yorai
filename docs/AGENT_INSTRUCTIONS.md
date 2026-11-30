@@ -40,11 +40,13 @@ Security
   -> AI
 ```
 
-Phase 1 Stabilize completed on 2026-11-30: routing uses the Next.js 16
-`proxy.ts` convention, the dashboard shell is consolidated, the unused legacy
-order window is removed, and lint/build pass. The next mission is to verify
-sessions, remove the JWT fallback secret, establish Account ownership, scope
-trading data, and add tests.
+Phase 1 Stabilize, Phase 2 Secure, and Phase 3 Establish Ownership completed
+on 2026-11-30. Phase 4 Part 1 completed on 2026-12-01: target trading models,
+a deterministic server Market Data provider, and authenticated read-only API
+routes are present. The next mission is Phase 4 Part 2: implement the
+server-authoritative Execution and accounting flow. Dashboard Watchlist wiring
+remains Phase 5, and legacy portfolio records still need Account and
+Instrument backfills.
 
 ## Authentication and Authorization
 

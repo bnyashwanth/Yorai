@@ -17,18 +17,22 @@ The repository currently contains these Mongoose models:
 | --- | --- | --- |
 | User | `name`, unique `email`, password, timestamps. Passwords are expected to be bcrypt hashes. | Partial |
 | Account | `userId`, `name`, `type`, `baseCurrency`, `status`, timestamps. Signup creates an active simulated Account. | Present |
-| Fund | `accountId`, legacy `userId`, `availableMargin`, `usedMargin`, `availableCash`, `openingBalance`, `payin`, timestamps. Reads are Account-scoped. | Partial |
-| Order | `accountId`, legacy `userId`, `name`, `qty`, `price`, `mode`, `status`, `product`, `exchange`, timestamps. No Execution reference. | Partial |
-| Position | `accountId`, legacy `userId`, `product`, `name`, `qty`, `avg`, `price`, `net`, `day`, `isLoss`, timestamps. Mutated by the trade action. | Partial |
-| Holding | `accountId`, legacy `userId`, `name`, `qty`, `avg`, `price`, `net`, `day`, timestamps. Reads are Account-scoped; new Orders do not update it. | Partial |
+| Instrument | Platform catalog with unique symbol, exchange/type, currency, base price, tick/lot sizes, and status. | Present |
+| Fund | `accountId`, legacy `userId`, cash/margin balances, `payout`, `realizedPnL`, `charges`, timestamps. Reads are Account-scoped. | Partial |
+| Order | Legacy fields remain; target Instrument, symbol, side, quantity/fill, reserved quantity, order type, execution price, rejection, and submission fields are available. | Partial |
+| Execution | Account-owned fill record with Order/Instrument references, symbol, side, quantity, price, fees, source, and execution time. | Schema present; engine pending |
+| Position | Legacy fields remain; target Instrument, symbol, quantity, reserved quantity, average price, P&L, and last price fields are available. | Partial |
+| Holding | Legacy fields remain; target Instrument, symbol, quantity, average cost, current price, market value, and P&L fields are available. | Partial |
+| LedgerEntry | Account-owned signed financial event with polymorphic reference and immutable creation time. | Schema present; writers pending |
+| Watchlist | One Account-owned list of Instrument references. | Present |
 
-New Fund, Order, Position, and Holding documents require an indexed
-`accountId`. The legacy `userId` field remains for compatibility with the
-existing Fund unique index and old records; authorization and portfolio reads
-use `accountId`. Existing Order, Position, and Holding documents still need a
-one-time ownership backfill. Relationships are implicit through stock `name`;
-there is no Instrument reference, Execution model, Ledger Entry model, or
-transaction definition.
+New Account-owned trading records require `accountId`; the legacy `userId`
+fields and dashboard-facing Order/Position/Holding fields remain during the
+transition. Unique Instrument/Position/Holding/Fund indexes prevent duplicate
+records. Position and Holding uniqueness filters require an ObjectId
+`instrumentId`, so legacy records without one do not conflict. Existing Order,
+Position, and Holding documents still need a one-time ownership and
+Instrument-reference backfill before they can participate in the new flow.
 
 ## Target Domain Relationship
 
@@ -106,6 +110,11 @@ Instrument
 
 Instrument is platform data; it does not need `accountId`.
 
+The current default catalog contains 18 equities and the `NIFTY 50` and
+`SENSEX` indices. The catalog is shared with development seed scripts and
+inserted with non-destructive upserts. Catalog `basePrice` values are simulator
+inputs, not live exchange prices.
+
 ## Order
 
 An Order is what the User requested.
@@ -115,11 +124,16 @@ Order
   _id
   accountId
   instrumentId
+  symbol
   side: BUY | SELL
   quantity
+  filledQuantity
+  reservedQuantity
   orderType: MARKET | LIMIT | STOP | STOP_LIMIT
   limitPrice
   triggerPrice
+  averageExecutionPrice
+  rejectionReason
   product
   exchange
   status
@@ -141,6 +155,8 @@ Execution
   accountId
   orderId
   instrumentId
+  symbol
+  side: BUY | SELL
   quantity
   price
   fees
@@ -152,6 +168,10 @@ Execution
 Average execution price must be derived from Executions, not accepted from the
 browser.
 
+The `Execution` schema is implemented, but the current trade action does not
+create Execution records. Its indexes support Account/Order lookup and
+chronological Account history.
+
 ## Position and Holding
 
 A Position represents current trading exposure. A Holding represents longer-
@@ -159,16 +179,20 @@ lived owned inventory where product semantics require that distinction.
 
 ```text
 Position
-  _id, accountId, instrumentId, product, quantity, averagePrice
+  _id, accountId, instrumentId, symbol, product, quantity, reservedQuantity, averagePrice
   realizedPnL, unrealizedPnL, lastPrice, openedAt, updatedAt
 
 Holding
-  _id, accountId, instrumentId, quantity, averageCost, currentPrice
+  _id, accountId, instrumentId, symbol, quantity, averageCost, currentPrice
   marketValue, realizedPnL, unrealizedPnL, updatedAt
 ```
 
 Both are derived from Executions and must not become unrelated sources of
 truth for the same quantity.
+
+The existing dashboard continues to read legacy fields while the target
+fields and partial unique Instrument indexes are introduced. The current trade
+action has not switched to these target fields.
 
 ## Fund and Ledger Entry
 
@@ -188,6 +212,28 @@ LedgerEntry
 Possible Ledger Entry types include `DEPOSIT`, `WITHDRAWAL`, `ORDER_HOLD`,
 `ORDER_RELEASE`, `TRADE_DEBIT`, `TRADE_CREDIT`, `FEE`, `REALIZED_PNL`, and
 `ADJUSTMENT`.
+
+`LedgerEntry` is append-only at the Mongoose model boundary and has an
+immutable `createdAt`. The accounting engine and Ledger writers remain pending
+Phase 4 Part 2.
+
+## Watchlist
+
+The current `Watchlist` schema stores one Account-owned list of Instrument
+ObjectIds. A unique `accountId` index allows one list per Account. The existing
+client Watchlist is not yet connected to this collection.
+
+## Deterministic Market Data
+
+The `MarketDataProvider` contract returns quotes, OHLC candles, five-level
+market depth, and Instrument summaries. The server simulator derives bounded,
+tick-aligned values from the Instrument's symbol, base price, and time bucket.
+An explicit time produces repeatable data. The provider is simulated and does
+not connect to an exchange or broker.
+
+Authenticated GET routes expose Instrument search, quotes, OHLC, and depth.
+They resolve the session and active Account for authorization; Market Data
+itself remains platform-level data and is not duplicated per Account.
 
 ## Personal Trading Intelligence
 
@@ -214,7 +260,7 @@ available balance, Position ownership, or Order authorization.
 Every Account-owned document must include a reliable ownership boundary:
 
 ```text
-Order, Execution, Position, Holding, Fund, Ledger Entry,
+Order, Execution, Position, Holding, Fund, Ledger Entry, Watchlist,
 Trade Thesis, Journal Entry, Goal, Trading Rule, Alert, Workspace
 ```
 
@@ -237,13 +283,16 @@ or another explicit consistency strategy supported by the deployment.
 1. **Application code complete:** add Account ownership to current trading
    records. Backfill existing documents by mapping each record's legacy
    `userId` to that User's active primary Account before restoring visibility.
-2. Introduce Instrument references.
-3. Define Order fields and legal statuses.
-4. Add Execution records.
-5. Add Ledger Entries and accounting events.
-6. Rebuild Position updates from Executions.
-7. Reconcile Holdings and update dashboard queries.
-8. Add personal intelligence entities after the trading foundation is stable.
+2. **Part 1 complete:** add the platform Instrument catalog, references and
+   backward-compatible target fields, plus Execution, LedgerEntry, and
+   Watchlist schemas.
+3. **Part 1 complete:** establish the deterministic server Market Data
+   provider and authenticated read-only API routes.
+4. **Part 2 pending:** define legal Order transitions and write Execution,
+   LedgerEntry, Fund, Position, and Holding changes consistently.
+5. Backfill existing Account-owned rows and add Instrument references before
+   switching legacy readers and writers.
+6. Add personal intelligence entities after the trading foundation is stable.
 
 Do not perform a destructive migration until the development database and seed
 workflow are understood.
